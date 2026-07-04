@@ -147,17 +147,17 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 6 — Wallet & Withdrawal `[ ]`
+## PHASE 6 — Wallet & Withdrawal `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P6-01 | Migration `wallet_transactions` (append-only, balance_after, pending_after) | P1-03 | `[ ]` |
-| P6-02 | `WalletService` credit → pending bucket on `promote()` | P5-08, P6-01 | `[ ]` |
-| P6-03 | Hold job: pending → available after `hold_days` (scheduled) | P6-02, P0-08 | `[ ]` |
-| P6-04 | Migration `withdrawals` + agent request screen (needs KYC approved) | P6-01 | `[ ]` |
-| P6-05 | Admin withdrawal approval queue → mark paid → ledger entry | P6-04 | `[ ]` |
+| P6-01 | Migration `wallet_transactions` (append-only, pending/available deltas + snapshots, HQ = null agent) | P1-03 | `[✔]` |
+| P6-02 | `WalletService::creditRun()` → pending bucket, wired into `CommissionService::promote()` (idempotent per split) | P5-08, P6-01 | `[✔]` |
+| P6-03 | `wallet:mature` command + daily schedule: pending → available after `hold_days` | P6-02, P0-08 | `[✔]` |
+| P6-04 | Migration `withdrawals` + agent Wallet page (balances/ledger + KYC-gated request that reserves available) | P6-01 | `[✔]` |
+| P6-05 | Admin withdrawal queue → approve / mark paid / reject-with-refund + HQ wallet display | P6-04 | `[✔]` |
 
-**Exit:** Promoted commissions land in wallet, mature, and can be withdrawn.
+**Exit:** ✔ **7/7 wallet tests pass** (18 total). promote→pending, mature→available, withdraw reserves+blocks overdraw, reject refunds, reverse-after-promote claws back, KYC gate. HTTP: HQ wallet shows RM126 orphan, seller RM168 pending, pages 200. Clawback wired into `reverse()`.
 
 ---
 
@@ -251,8 +251,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 6 / 11 (Phase 0-5 `[✔]`)
-- **Current:** Phase 6 (Wallet & Withdrawal) — next up; consumes promoted commission splits
-- **Tests:** 9 commission + hierarchy diagnostic all green
+- **Phases done:** 7 / 11 (Phase 0-6 `[✔]`)
+- **Current:** Phase 7 (Payments — real gateways) — next up
+- **Tests:** 18 pass (9 commission + 7 wallet + 2 example) + hierarchy diagnostic
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

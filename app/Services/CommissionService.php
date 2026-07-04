@@ -117,6 +117,8 @@ class CommissionService
         }
 
         return DB::transaction(function () use ($run) {
+            $wasPromoted = $run->status === 'promoted';
+
             foreach ($run->splits()->where('is_reversal', false)->get() as $s) {
                 $run->splits()->create([
                     'agent_id' => $s->agent_id,
@@ -126,6 +128,11 @@ class CommissionService
                     'amount' => -1 * (float) $s->amount,
                     'is_reversal' => true,
                 ]);
+            }
+
+            // If wallets were already credited, claw the funds back.
+            if ($wasPromoted) {
+                app(WalletService::class)->clawbackRun($run);
             }
 
             $run->update(['status' => 'reversed', 'reversed_at' => now()]);
@@ -144,15 +151,17 @@ class CommissionService
             throw new RuntimeException("Only pending runs can be promoted (current: {$run->status}).");
         }
 
-        $run->update([
-            'status' => 'promoted',
-            'promoted_at' => now(),
-            'promoted_by' => $userId,
-        ]);
+        return DB::transaction(function () use ($run, $userId) {
+            $run->update([
+                'status' => 'promoted',
+                'promoted_at' => now(),
+                'promoted_by' => $userId,
+            ]);
 
-        // TODO Phase 6: app(WalletService::class)->creditRun($run);
+            app(WalletService::class)->creditRun($run);
 
-        return $run;
+            return $run;
+        });
     }
 
     private function split(?int $agentId, string $beneficiary, int $level, float $percent, float $amount): array

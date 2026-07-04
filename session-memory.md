@@ -26,8 +26,10 @@
 
 - **Phase 5 `[✔]` (🔒)**: `commission_runs` (UNIQUE booking_id) + `commission_splits` (beneficiary agent/hq, is_reversal). `CommissionService`: calculate() PURE (L1=seller via `AgentTreeService::commissionChain`, walks × commission_levels = DYNAMIC DEPTH), commit() idempotent, run() (calc+commit), reverse() negative mirror splits, promote() gated. Orphan→HQ (D7). Override = L1 percent only. Wired into BookingService onPaid/onRefunded. Admin: commissions index/show/promote (commission.view + commission.adjust gates). **9/9 feature tests pass.** Demo booking BK-535ZN3TD now PAID → run #1 promoted (L1 seller 168 + HQ 84+42).
 
+- **Phase 6 `[✔]`**: `wallet_transactions` append-only ledger (pending/available deltas + snapshots; agent_id null = HQ wallet), `WalletService` (balances/post/creditRun/matureHolds/clawbackRun/requestWithdrawal/approve/markPaid/reject). Wired: promote()→creditRun (pending, idempotent per split), reverse()→clawback. `wallet:mature` cmd scheduled daily (hold_days). `withdrawals` table + agent Wallet page (KYC-gated request reserves available) + admin queue (approve/paid/reject-refund) + HQ wallet display. **7/7 wallet tests, 18 total pass.** Demo: WHLPVAZY kyc approved, pending 168; HQ pending 126.
+
 ## Next Tasks
-- [ ] Phase 6: Wallet & withdrawal — `wallet_transactions` (append-only, balance_after/pending_after), WalletService credit on promote() → pending bucket, hold_days pending→available job, HQ wallet for orphan splits, withdrawals table + request/approve (KYC-gated per D9).
+- [ ] Phase 7: Payments — manual bank transfer upload + verify, ToyyibPay/Bayarcash FPX stubs, idempotent callback → booking paid (already fires commission).
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

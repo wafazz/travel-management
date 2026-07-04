@@ -354,9 +354,15 @@ return [
             'icon' => 'fas fa-fw fa-coins',
         ],
         [
+            'text' => 'My Wallet',
+            'route' => 'admin.wallet.index',
+            'icon' => 'fas fa-fw fa-wallet',
+        ],
+        [
             'text' => 'Withdrawals',
-            'url' => 'admin/withdrawals',
+            'route' => 'admin.withdrawals.index',
             'icon' => 'fas fa-fw fa-money-check-alt',
+            'can' => 'withdrawals.manage',
         ],
         ['header' => 'SYSTEM'],
         [

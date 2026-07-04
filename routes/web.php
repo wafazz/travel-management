@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CommissionLevelController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\WalletController;
+use App\Http\Controllers\Admin\WithdrawalController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PackageBrowseController;
@@ -65,6 +67,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
 
         Route::get('settings/layers', [SettingsController::class, 'layers'])->name('settings.layers');
         Route::put('settings/layers', [SettingsController::class, 'updateLayers'])->name('settings.layers.update');
+    });
+
+    // Agent's own wallet + withdrawal request.
+    Route::get('wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::post('wallet/withdraw', [WalletController::class, 'requestWithdrawal'])->name('wallet.withdraw');
+
+    // Withdrawal approval queue (withdrawals.manage gated).
+    Route::middleware('permission:withdrawals.manage')->group(function () {
+        Route::get('withdrawals', [WithdrawalController::class, 'index'])->name('withdrawals.index');
+        Route::post('withdrawals/{withdrawal}/approve', [WithdrawalController::class, 'approve'])->name('withdrawals.approve');
+        Route::post('withdrawals/{withdrawal}/paid', [WithdrawalController::class, 'markPaid'])->name('withdrawals.paid');
+        Route::post('withdrawals/{withdrawal}/reject', [WithdrawalController::class, 'reject'])->name('withdrawals.reject');
     });
 });
 
