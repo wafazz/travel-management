@@ -70,18 +70,52 @@ class DashboardController extends Controller
     private function agentDashboard($user, WalletService $wallet)
     {
         $agent = $user->agent;
-        [$pending, $available] = $agent ? $wallet->balances($agent->id) : [0, 0];
+
+        if (! $agent) {
+            return view('admin.dashboard_agent', ['agent' => null, 'stats' => [], 'trendLabels' => [], 'trendValues' => [],
+                'levelLabels' => [], 'levelValues' => [], 'walletSplit' => [0, 0], 'downlineLabels' => [], 'downlineValues' => [], 'recent' => collect()]);
+        }
+
+        [$pending, $available] = $wallet->balances($agent->id);
 
         $stats = [
-            'my_sales' => $agent ? (float) Booking::where('agent_id', $agent->id)->sum('amount_paid') : 0,
-            'my_bookings' => $agent ? Booking::where('agent_id', $agent->id)->count() : 0,
-            'downline' => $agent ? DB::table('agent_tree')->where('ancestor_id', $agent->id)->where('depth', '>', 0)->count() : 0,
-            'earned' => $agent ? (float) CommissionSplit::where('agent_id', $agent->id)->sum('amount') : 0,
+            'my_sales' => (float) Booking::where('agent_id', $agent->id)->sum('amount_paid'),
+            'my_bookings' => Booking::where('agent_id', $agent->id)->count(),
+            'downline' => DB::table('agent_tree')->where('ancestor_id', $agent->id)->where('depth', '>', 0)->count(),
+            'earned' => (float) CommissionSplit::where('agent_id', $agent->id)->where('is_reversal', false)->sum('amount'),
             'pending' => $pending,
             'available' => $available,
         ];
 
-        return view('admin.dashboard_agent', compact('agent', 'stats'));
+        // My monthly collected (payments on my bookings), last 6 months.
+        $trendLabels = [];
+        $trendValues = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $m = now()->subMonths($i);
+            $trendLabels[] = $m->format('M');
+            $trendValues[] = (float) Payment::whereHas('booking', fn ($q) => $q->where('agent_id', $agent->id))
+                ->whereYear('payments.created_at', $m->year)->whereMonth('payments.created_at', $m->month)->sum('amount');
+        }
+
+        // My commission earned per cascade level.
+        $byLevel = CommissionSplit::where('agent_id', $agent->id)->where('is_reversal', false)
+            ->select('level', DB::raw('SUM(amount) as total'))->groupBy('level')->orderBy('level')->pluck('total', 'level');
+        $levelLabels = $byLevel->keys()->map(fn ($l) => 'Level '.$l)->all();
+        $levelValues = $byLevel->values()->map(fn ($v) => (float) $v)->all();
+
+        // Downline agents grouped by depth below me.
+        $byDepth = DB::table('agent_tree')->where('ancestor_id', $agent->id)->where('depth', '>', 0)
+            ->select('depth', DB::raw('count(*) as c'))->groupBy('depth')->orderBy('depth')->pluck('c', 'depth');
+        $downlineLabels = $byDepth->keys()->map(fn ($d) => 'L'.$d)->all();
+        $downlineValues = $byDepth->values()->map(fn ($v) => (int) $v)->all();
+
+        $recent = Booking::where('agent_id', $agent->id)->with('package')->latest()->limit(6)->get();
+        $walletSplit = [$available, $pending];
+
+        return view('admin.dashboard_agent', compact(
+            'agent', 'stats', 'trendLabels', 'trendValues', 'levelLabels', 'levelValues',
+            'walletSplit', 'downlineLabels', 'downlineValues', 'recent'
+        ));
     }
 
     private function salesSeries(): array
