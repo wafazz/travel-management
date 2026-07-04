@@ -13,14 +13,15 @@
 - **Stack LOCKED:** Laravel 12 + full Blade · MySQL XAMPP :3307 db `travel_mgmt`.
 - **Phase 0 `[✔]`**: Laravel 12, AdminLTE v3.16 (admin, BS4) + Bootstrap 5.3 (public layout), spatie/permission v8, dompdf v3, queue=database.
 - **Phase 1 `[✔]`**: hand-rolled auth (AdminLTE views, no Tailwind), roles+perms seeded, `agents` + `agent_tree` closure table, `AgentTreeService` (register/uplineChain/depth), `AgentRegistrationService` (depth cap), referral `/a/{code}`, spatie middleware aliases. Verified via `app:check-hierarchy` + HTTP login flow. Super admin: admin@travelms.test / password.
-- **Phase 2 `[~]`**: settings backend done (P2-01/02 in P1); remaining = admin CRUD screens (commission_levels + layer settings).
+- **Phase 2 `[✔]`**: `commission_levels` table+model (seeded L1:8/L2:4/L3:2), Commission Levels admin CRUD (add row=deepen cascade, deepest-only delete, >100% warn), Layer Settings screen (depth cap/hold/orphan/kyc). Gated by `permission:settings.manage`. VERIFIED over HTTP: added row → cascade 3→4 layers, no code change.
 - **Decisions:** D7 = orphan → HQ wallet (reserved future). D9 = KYC before first withdrawal.
 - **BS note:** AdminLTE 3 = BS4 (admin only); public pages use BS5.3. Revisit if BS5 needed everywhere (→ AdminLTE 4).
 - **Key files:** app/Services/AgentTreeService.php, AgentRegistrationService.php · app/Models/{Agent,Setting,User} · Console/Commands/CheckHierarchy.php (dev diagnostic).
 
 ## Next Tasks
-- [ ] Phase 2 UI: commission_levels migration + admin CRUD (add/remove rows = cascade depth), Layer Settings screen
-- [ ] Phase 3: product catalog
+- [ ] Phase 3: product catalog (packages + umrah/flight/hotel/tour extensions, admin CRUD, public listing, agent landing /{code}/p/{slug})
+- [ ] Phase 4: booking engine + state machine
+- [ ] Phase 5: commission engine (consumes commission_levels for dynamic-depth cascade)
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

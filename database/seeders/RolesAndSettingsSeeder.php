@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\CommissionLevel;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -47,6 +48,16 @@ class RolesAndSettingsSeeder extends Seeder
         Setting::set('hold_days', '30');                // wallet pending -> available
         Setting::set('orphan_commission', 'hq');        // D7: unpaid layers -> HQ wallet
         Setting::set('kyc_required_for', 'withdrawal'); // D9
+
+        // Default commission cascade (admin can add/remove rows to change depth).
+        $defaults = [
+            ['level' => 1, 'percent' => 8.00, 'label' => 'Direct seller'],
+            ['level' => 2, 'percent' => 4.00, 'label' => 'Level 2 upline'],
+            ['level' => 3, 'percent' => 2.00, 'label' => 'Level 3 upline'],
+        ];
+        foreach ($defaults as $row) {
+            CommissionLevel::firstOrCreate(['level' => $row['level']], $row);
+        }
 
         // First super admin.
         $user = User::firstOrCreate(

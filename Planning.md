@@ -81,18 +81,18 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 2 — Dynamic Layer Settings (DIFFERENTIATOR) `[~]`
+## PHASE 2 — Dynamic Layer Settings (DIFFERENTIATOR) `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
 | P2-01 | Migration `settings` (key, value) + `Setting` model cache helper | P0-02 | `[✔]` (done in P1) |
 | P2-02 | Seed `agent_max_depth`, `hold_days`, `orphan_commission`=hq | P2-01 | `[✔]` (done in P1) |
-| P2-03 | Migration `commission_levels` (level, percent, label) | P0-02 | `[ ]` |
-| P2-04 | Admin CRUD screen **Commission Levels** (add/remove rows = cascade depth) | P2-03, P0-07 | `[ ]` |
-| P2-05 | Admin **Settings → Layers** screen (depth cap, orphan policy, hold days) | P2-02, P0-07 | `[ ]` |
-| P2-06 | Validation: percents ≥0, levels contiguous from 1, warn if sum > 100% | P2-04 | `[ ]` |
+| P2-03 | Migration `commission_levels` (level, percent, label) + model + seed (L1-3) | P0-02 | `[✔]` |
+| P2-04 | Admin CRUD screen **Commission Levels** (add/remove rows = cascade depth) | P2-03, P0-07 | `[✔]` |
+| P2-05 | Admin **Settings → Layers** screen (depth cap, orphan policy, hold days, KYC) | P2-02, P0-07 | `[✔]` |
+| P2-06 | Validation: percents 0-100, levels contiguous, deepest-only delete, sum>100% warn | P2-04 | `[✔]` |
 
-**Exit:** Admin changes layer count/percent from UI; no code change needed.
+**Exit:** ✔ Verified over HTTP — added a row via UI and cascade went **3 → 4 layers** with no code change. Both screens 200, gated by `permission:settings.manage`. Total-payout badge + >100% warning working.
 
 ---
 
@@ -246,7 +246,7 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 2 / 11 (Phase 0 `[✔]`, Phase 1 `[✔]`)
-- **Current:** Phase 2 `[~]` (settings backend done in P1; remaining = admin CRUD screens P2-03…06)
+- **Phases done:** 3 / 11 (Phase 0 `[✔]`, Phase 1 `[✔]`, Phase 2 `[✔]`)
+- **Current:** Phase 3 (Product Catalog) — next up
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build
