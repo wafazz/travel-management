@@ -1,0 +1,250 @@
+# Travel Management System — Planning.md
+
+> **Traceable build plan.** Every task has an ID, status, and dependency. Update status inline as work lands.
+> **Done marker = `[✔]`** (both on the phase header and each task). Pending = `[ ]`. In-progress = `[~]`.
+> **Core feature:** Admin dynamically decides how many agent layers the commission cascade uses.
+> See `FLOW.md` for the architecture rationale.
+
+---
+
+## 0. Stack (LOCKED)
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Backend | **Laravel 12** | Full server-side **PHP Blade** (no Inertia/React) |
+| Templating | **Blade** + Blade Components | Partials for AdminLTE layout |
+| DB | **MySQL via XAMPP** on port **3307** | `DB_HOST=127.0.0.1  DB_PORT=3307` |
+| CSS Framework | **Bootstrap 5.3.x (latest)** | Loaded through AdminLTE |
+| Admin Panel | **AdminLTE (Interactive template)** | Sidebar, cards, DataTables, charts |
+| Auth | Laravel Breeze (Blade) or manual guards | Blade stack only |
+| Permissions | `spatie/laravel-permission` | roles: super_admin, admin, agent, customer |
+| Tables | **DataTables** (jQuery) | ID cols → `columnDefs:[{type:'num',targets:N}]` |
+| Charts | Chart.js (AdminLTE default) | dashboard widgets |
+| PDF | `barryvdh/laravel-dompdf` | receipts, statements |
+| Queue | database driver (XAMPP-friendly) | commission jobs; Redis optional later |
+
+**Env baseline**
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=travel_mgmt
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+---
+
+## 1. Legend
+
+- `[ ]` pending · `[~]` in progress · `[✔]` done
+- **Dep** = must be finished first · **ID** = trace code (e.g. `P4-03`)
+- 🔒 = gated task (needs decision/legal before it can go live)
+
+---
+
+## PHASE 0 — Foundation & Setup `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P0-01 | `composer create-project laravel/laravel:^12` in project root | — | `[ ]` |
+| P0-02 | Configure `.env` for XAMPP MySQL **:3307**, create `travel_mgmt` DB | P0-01 | `[ ]` |
+| P0-03 | Install AdminLTE (jeroennoten/laravel-adminlte or manual assets) + publish | P0-01 | `[ ]` |
+| P0-04 | Wire latest Bootstrap 5.3 via AdminLTE bundle; verify assets compile | P0-03 | `[ ]` |
+| P0-05 | Install `spatie/laravel-permission`, publish + migrate | P0-01 | `[ ]` |
+| P0-06 | Install `barryvdh/laravel-dompdf` | P0-01 | `[ ]` |
+| P0-07 | Base Blade layout: `layouts/admin.blade.php` (AdminLTE sidebar/topbar/footer) | P0-03 | `[ ]` |
+| P0-08 | Set queue driver = database; run `queue:table` migration | P0-01 | `[ ]` |
+| P0-09 | Git init + first commit | P0-01 | `[ ]` |
+
+**Exit:** Laravel 12 boots on XAMPP, AdminLTE layout renders, DB connects on 3307.
+
+---
+
+## PHASE 1 — Auth, Roles & Agent Hierarchy `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P1-01 | Auth scaffolding (Breeze Blade) — login/register/reset | P0-05 | `[ ]` |
+| P1-02 | Seed roles: `super_admin, admin, agent, customer` + permissions | P0-05 | `[ ]` |
+| P1-03 | Migration `agents` (user_id, sponsor_id, agent_code, status, kyc_status) | P0-02 | `[ ]` |
+| P1-04 | Migration `agent_tree` **closure table** (ancestor_id, descendant_id, depth) | P1-03 | `[ ]` |
+| P1-05 | `AgentTreeService::register()` — insert closure rows on new agent | P1-04 | `[ ]` |
+| P1-06 | `AgentTreeService::uplineChain($agentId, $limit)` — depth ASC query | P1-04 | `[ ]` |
+| P1-07 | Referral registration `/a/{agent_code}` → sponsor binding | P1-03 | `[ ]` |
+| P1-08 | Enforce `agent_max_depth` on recruit (block if exceeded) | P1-05, P2-02 | `[ ]` |
+| P1-09 | Route middleware / gates per role | P1-02 | `[ ]` |
+
+**Exit:** Agents recruit sub-agents; closure tree fills; depth cap enforced.
+
+---
+
+## PHASE 2 — Dynamic Layer Settings (DIFFERENTIATOR) `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P2-01 | Migration `settings` (key, value) + `SettingService` cache helper | P0-02 | `[ ]` |
+| P2-02 | Seed `agent_max_depth`, `hold_days`, `orphan_commission`(burn/hq) | P2-01 | `[ ]` |
+| P2-03 | Migration `commission_levels` (level, percent, label) | P0-02 | `[ ]` |
+| P2-04 | Admin CRUD screen **Commission Levels** (add/remove rows = cascade depth) | P2-03, P0-07 | `[ ]` |
+| P2-05 | Admin **Settings → Layers** screen (depth cap, orphan policy, hold days) | P2-02, P0-07 | `[ ]` |
+| P2-06 | Validation: percents ≥0, levels contiguous from 1, warn if sum > 100% | P2-04 | `[ ]` |
+
+**Exit:** Admin changes layer count/percent from UI; no code change needed.
+
+---
+
+## PHASE 3 — Product Catalog `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P3-01 | Migration `packages` (type, name, slug, price, commission_override_pct) | P0-02 | `[ ]` |
+| P3-02 | Type extensions: umrah / flight / hotel / tour (1:1 detail tables) | P3-01 | `[ ]` |
+| P3-03 | Admin CRUD packages + image upload (validated) | P3-01, P0-07 | `[ ]` |
+| P3-04 | Public package listing + detail page (Blade) | P3-01 | `[ ]` |
+| P3-05 | Per-agent landing `/{code}/p/{slug}` | P1-07, P3-04 | `[ ]` |
+
+**Exit:** Packages managed by admin; visible on agent referral pages.
+
+---
+
+## PHASE 4 — Booking Engine `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P4-01 | Migration `bookings` (customer, agent_id, package_id, amount, status) | P3-01 | `[ ]` |
+| P4-02 | `BookingStatus` enum + `allowedNext()` allow-list | P4-01 | `[ ]` |
+| P4-03 | `BookingService::transition()` single mutator (fires hooks) | P4-02 | `[ ]` |
+| P4-04 | Checkout flow (Blade): package → customer info → create booking | P4-01, P3-04 | `[ ]` |
+| P4-05 | Admin bookings list (DataTables, numeric ID col) + status actions | P4-01, P0-07 | `[ ]` |
+
+**Exit:** Bookings created via agent link, transition through states.
+
+---
+
+## PHASE 5 — Commission Engine (🔒 GATED) `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P5-01 | Migration `commission_runs` (booking_id **UNIQUE**, status, total) | P4-01 | `[ ]` |
+| P5-02 | Migration `commission_splits` (run_id, agent_id, level, percent, amount) | P5-01 | `[ ]` |
+| P5-03 | `CommissionService::calculate()` — **pure**, walks upline × `commission_levels` | P1-06, P2-03 | `[ ]` |
+| P5-04 | Snapshot level+percent onto each split row (freeze history) | P5-03 | `[ ]` |
+| P5-05 | Orphan handling: short upline → burn or roll-to-HQ per setting | P5-03, P2-02 | `[ ]` |
+| P5-06 | `CommissionService::commit()` — idempotent (UNIQUE booking_id) | P5-01 | `[ ]` |
+| P5-07 | `CommissionService::reverse()` — negative splits on refund | P5-06 | `[ ]` |
+| P5-08 | 🔒 Default-deny: runs land `pending`; `promote()` behind `commission.adjust` | P5-06 | `[ ]` |
+| P5-09 | Feature tests: cascade depth = N, override, idempotency, reverse, orphan | P5-06 | `[ ]` |
+
+**Exit:** Booking.paid → cascade pays exactly `count(commission_levels)` layers; historical snapshots frozen; double-callback safe.
+
+---
+
+## PHASE 6 — Wallet & Withdrawal `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P6-01 | Migration `wallet_transactions` (append-only, balance_after, pending_after) | P1-03 | `[ ]` |
+| P6-02 | `WalletService` credit → pending bucket on `promote()` | P5-08, P6-01 | `[ ]` |
+| P6-03 | Hold job: pending → available after `hold_days` (scheduled) | P6-02, P0-08 | `[ ]` |
+| P6-04 | Migration `withdrawals` + agent request screen (needs KYC approved) | P6-01 | `[ ]` |
+| P6-05 | Admin withdrawal approval queue → mark paid → ledger entry | P6-04 | `[ ]` |
+
+**Exit:** Promoted commissions land in wallet, mature, and can be withdrawn.
+
+---
+
+## PHASE 7 — Payments `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P7-01 | Manual bank transfer upload + admin verify → booking.paid | P4-03 | `[ ]` |
+| P7-02 | ToyyibPay / Bayarcash (FPX) stub integration | P4-03 | `[ ]` |
+| P7-03 | Payment callback → idempotent booking.paid → fire commission | P7-02, P5-06 | `[ ]` |
+
+**Exit:** At least manual payment fully working end-to-end.
+
+---
+
+## PHASE 8 — Reporting & Dashboards `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P8-01 | Admin dashboard: sales, active agents, pending commissions (Chart.js) | P4-01, P5-01 | `[ ]` |
+| P8-02 | **Agent tree viewer** — collapsible, per-node stats, depth badges | P1-04 | `[ ]` |
+| P8-03 | Commission report (per run, drill to splits) DataTables | P5-02 | `[ ]` |
+| P8-04 | Agent dashboard: my sales, downline, wallet, withdrawals | P6-01 | `[ ]` |
+| P8-05 | PDF receipts + wallet statements (dompdf) | P6-01 | `[ ]` |
+
+**Exit:** HQ and agents see live numbers; tree visualised; PDFs export.
+
+---
+
+## PHASE 9 — Notifications & Marketing `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P9-01 | Email/DB notifications: new booking, commission promoted, withdrawal status | P5-08 | `[ ]` |
+| P9-02 | Referral link + QR generator per agent | P1-07 | `[ ]` |
+| P9-03 | KYC upload + admin review screen | P1-03 | `[ ]` |
+
+---
+
+## PHASE 10 — Hardening & Deploy `[ ]`
+
+| ID | Task | Dep | Status |
+|---|---|---|---|
+| P10-01 | Security pass: authz on every route, file-upload validation, CSRF | all | `[ ]` |
+| P10-02 | Seed demo data + smoke test full flow on XAMPP | all | `[ ]` |
+| P10-03 | 2FA for super_admin | P1-02 | `[ ]` |
+| P10-04 | Deployment recipe + env checklist | all | `[ ]` |
+
+---
+
+## Traceability Matrix (feature → tasks)
+
+| Feature | Tasks |
+|---|---|
+| **Dynamic layer count** | P2-03, P2-04, P5-03, P5-04 |
+| Recruitment depth cap | P2-02, P1-08 |
+| N-layer cascade | P1-04, P1-06, P5-03, P5-05 |
+| Idempotent commission | P5-01, P5-06, P7-03 |
+| Wallet integrity | P6-01, P6-02, P6-03 |
+| Compliance gate 🔒 | P5-08, P6-02 |
+
+---
+
+## Decisions Log
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | Stack: Laravel 12 + Blade + Bootstrap 5.3 + AdminLTE | **LOCKED** |
+| D2 | MySQL XAMPP port **3307**, db `travel_mgmt` | **LOCKED** |
+| D3 | Cascade depth = row count of `commission_levels` (admin CRUD) | **LOCKED** |
+| D4 | Depth cap (`agent_max_depth`) separate from payout depth | **LOCKED** |
+| D5 | Closure table for hierarchy | **LOCKED** |
+| D6 | Snapshot level+percent on split rows (freeze history) | **LOCKED** |
+| D7 | `orphan_commission` = **hq** → credit unpaid layers to a reserved **HQ wallet** (future use TBD) | **LOCKED** |
+| D8 | Queue driver: database (vs Redis later) | LOCKED (v1) |
+| D9 | KYC required **before first withdrawal** (sell/recruit/earn free; gate cash-out) | **LOCKED** |
+
+---
+
+## Risk Register
+
+| # | Risk | Mitigation | Status |
+|---|---|---|---|
+| R1 🔒 | MLM legality (KPDN Direct Sales licence) | Default-deny commission gate (P5-08) until cleared | OPEN |
+| R2 | Commission math bugs across dynamic depth | Feature tests P5-09 (depth=N, orphan, reverse) | Planned |
+| R3 | Payment double-callback | UNIQUE booking_id + idempotent commit (P5-06) | Planned |
+| R4 | Deep tree query performance | Closure table + LIMIT to level count | Mitigated by design |
+| R5 | Agent fraud / self-referral | KYC (P9-03) + IP checks | Planned |
+
+---
+
+## Progress Summary
+
+- **Phases done:** 0 / 11
+- **Current:** Phase 0 (not started)
+- **Blocking decisions:** D7 (orphan policy), D9 (KYC trigger)
+- **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build
