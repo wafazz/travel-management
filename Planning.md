@@ -128,21 +128,22 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 5 — Commission Engine (🔒 GATED) `[ ]`
+## PHASE 5 — Commission Engine (🔒 GATED) `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P5-01 | Migration `commission_runs` (booking_id **UNIQUE**, status, total) | P4-01 | `[ ]` |
-| P5-02 | Migration `commission_splits` (run_id, agent_id, level, percent, amount) | P5-01 | `[ ]` |
-| P5-03 | `CommissionService::calculate()` — **pure**, walks upline × `commission_levels` | P1-06, P2-03 | `[ ]` |
-| P5-04 | Snapshot level+percent onto each split row (freeze history) | P5-03 | `[ ]` |
-| P5-05 | Orphan handling: short upline → burn or roll-to-HQ per setting | P5-03, P2-02 | `[ ]` |
-| P5-06 | `CommissionService::commit()` — idempotent (UNIQUE booking_id) | P5-01 | `[ ]` |
-| P5-07 | `CommissionService::reverse()` — negative splits on refund | P5-06 | `[ ]` |
-| P5-08 | 🔒 Default-deny: runs land `pending`; `promote()` behind `commission.adjust` | P5-06 | `[ ]` |
-| P5-09 | Feature tests: cascade depth = N, override, idempotency, reverse, orphan | P5-06 | `[ ]` |
+| P5-01 | Migration `commission_runs` (booking_id **UNIQUE**, base, total, status, promoted/reversed) | P4-01 | `[✔]` |
+| P5-02 | Migration `commission_splits` (run_id, agent_id, beneficiary, level, percent, amount, is_reversal) | P5-01 | `[✔]` |
+| P5-03 | `CommissionService::calculate()` — **pure**, `AgentTreeService::commissionChain()` × `commission_levels` (L1=seller) | P1-06, P2-03 | `[✔]` |
+| P5-04 | Snapshot level+percent onto each split row (freeze history) | P5-03 | `[✔]` |
+| P5-05 | Orphan handling: short upline → HQ (D7) / burn / seller per `orphan_commission` | P5-03, P2-02 | `[✔]` |
+| P5-06 | `CommissionService::commit()` + `run()` — idempotent (UNIQUE booking_id, returns existing) | P5-01 | `[✔]` |
+| P5-07 | `CommissionService::reverse()` — negative mirror splits on refund (nets to zero, idempotent) | P5-06 | `[✔]` |
+| P5-08 | 🔒 Default-deny: runs land `pending`; `promote()` gated by `commission.adjust` + admin UI (index/show/promote) | P5-06 | `[✔]` |
+| P5-09 | Feature tests: cascade, dynamic-depth, override, idempotency, reverse, orphan→HQ, promote gate, hook | P5-06 | `[✔]` |
 
-**Exit:** Booking.paid → cascade pays exactly `count(commission_levels)` layers; historical snapshots frozen; double-callback safe.
+**Exit:** ✔ **9/9 tests pass.** Wired into `BookingService::onPaid()`/`onRefunded()`. HTTP verified: demo booking fully paid → run pending base 2100 total 294 (L1 seller 168, L2+L3 orphan→HQ 84+42) → promote → promoted. Booking.paid pays exactly `count(commission_levels)` layers; snapshots frozen; double-fire safe.
+**Override semantic:** `package.commission_override_pct` replaces LEVEL 1 (seller) percent only; levels 2..N use configured percents.
 
 ---
 
@@ -250,7 +251,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 5 / 11 (Phase 0-4 `[✔]`)
-- **Current:** Phase 5 (Commission Engine 🔒) — next up; the dynamic-depth cascade payout
+- **Phases done:** 6 / 11 (Phase 0-5 `[✔]`)
+- **Current:** Phase 6 (Wallet & Withdrawal) — next up; consumes promoted commission splits
+- **Tests:** 9 commission + hierarchy diagnostic all green
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

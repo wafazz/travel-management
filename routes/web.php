@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BookingController;
+use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\CommissionLevelController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PackageController;
@@ -46,6 +47,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
         Route::post('bookings/{booking}/transition', [BookingController::class, 'transition'])->name('bookings.transition');
         Route::post('bookings/{booking}/payments', [BookingController::class, 'recordPayment'])->name('bookings.payments');
     });
+
+    // Commission runs — view gated by commission.view, promote by commission.adjust (KPDN gate).
+    Route::middleware('permission:commission.view')->group(function () {
+        Route::get('commissions', [CommissionController::class, 'index'])->name('commissions.index');
+        Route::get('commissions/{commission}', [CommissionController::class, 'show'])->name('commissions.show');
+    });
+    Route::post('commissions/{commission}/promote', [CommissionController::class, 'promote'])
+        ->middleware('permission:commission.adjust')->name('commissions.promote');
 
     // Dynamic layer configuration (settings.manage gated).
     Route::middleware('permission:settings.manage')->group(function () {

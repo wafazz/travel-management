@@ -66,11 +66,11 @@ class BookingService
 
     private function onPaid(Booking $booking): void
     {
-        // TODO Phase 5: app(CommissionService::class)->run($booking);
+        app(CommissionService::class)->run($booking);
     }
 
     private function onRefunded(Booking $booking): void
     {
-        // TODO Phase 5: app(CommissionService::class)->reverse($booking);
+        app(CommissionService::class)->reverse($booking);
     }
 }

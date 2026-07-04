@@ -350,7 +350,7 @@ return [
         ],
         [
             'text' => 'Commission Runs',
-            'url' => 'admin/commissions',
+            'route' => 'admin.commissions.index',
             'icon' => 'fas fa-fw fa-coins',
         ],
         [

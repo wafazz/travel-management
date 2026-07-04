@@ -24,8 +24,10 @@
 - **Phase 4 `[✔]`**: `bookings` (booking_ref auto, agent attribution), `BookingStatus` enum state machine, `BookingService::create()`+`transition()` (single mutator, onPaid/onRefunded HOOK STUBS for Phase 5), checkout (BS5.3, ?ref=CODE)→confirmation, admin bookings DataTable+transition+show. Demo booking BK-535ZN3TD (Bali, now partially_paid RM800/2100).
 - **Partial payments (P4-06) `[✔]`**: `payments` ledger table + `amount_paid` on bookings, `PartiallyPaid` status, `PaymentService::record()` (single writer of amount_paid, guards overpay + pay-on-non-payable, drives status). Reaching **Paid is payment-driven** → excluded from manual dropdowns; onPaid commission hook fires ONCE when balance clears. Admin: record-payment form + history + balance/progress bar. VERIFIED service + HTTP.
 
+- **Phase 5 `[✔]` (🔒)**: `commission_runs` (UNIQUE booking_id) + `commission_splits` (beneficiary agent/hq, is_reversal). `CommissionService`: calculate() PURE (L1=seller via `AgentTreeService::commissionChain`, walks × commission_levels = DYNAMIC DEPTH), commit() idempotent, run() (calc+commit), reverse() negative mirror splits, promote() gated. Orphan→HQ (D7). Override = L1 percent only. Wired into BookingService onPaid/onRefunded. Admin: commissions index/show/promote (commission.view + commission.adjust gates). **9/9 feature tests pass.** Demo booking BK-535ZN3TD now PAID → run #1 promoted (L1 seller 168 + HQ 84+42).
+
 ## Next Tasks
-- [ ] Phase 5 (🔒 GATED): Commission engine — `commission_runs` (UNIQUE booking_id) + `commission_splits`, `CommissionService::calculate()` (pure, walks uplineChain × commission_levels = DYNAMIC DEPTH), snapshot level+percent on split, orphan→HQ wallet, idempotent commit(), reverse(). Wire into BookingService onPaid/onRefunded. Default-deny (pending, promote via commission.adjust). Tests.
+- [ ] Phase 6: Wallet & withdrawal — `wallet_transactions` (append-only, balance_after/pending_after), WalletService credit on promote() → pending bucket, hold_days pending→available job, HQ wallet for orphan splits, withdrawals table + request/approve (KYC-gated per D9).
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

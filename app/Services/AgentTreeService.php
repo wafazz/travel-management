@@ -63,6 +63,22 @@ class AgentTreeService
     }
 
     /**
+     * Commission chain for a SELLER: self (depth 0) + uplines, ordered depth ASC,
+     * limited to $levels rows. Index i maps to commission level i+1
+     * (level 1 = the seller, level 2 = direct sponsor, ...).
+     */
+    public function commissionChain(int $sellerId, int $levels)
+    {
+        return DB::table('agent_tree')
+            ->where('descendant_id', $sellerId)
+            ->where('depth', '<', $levels)
+            ->orderBy('depth')
+            ->limit($levels)
+            ->pluck('ancestor_id')
+            ->all();
+    }
+
+    /**
      * Depth of an agent below the top of its tree (0 = a root/top agent).
      */
     public function depth(int $agentId): int
