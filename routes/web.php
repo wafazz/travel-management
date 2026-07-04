@@ -19,7 +19,17 @@ use App\Http\Controllers\PackageBrowseController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+Route::get('/', function () {
+    return view('welcome', [
+        'packages' => \App\Models\Package::active()->latest()->take(8)->get(),
+        'stats' => [
+            'packages' => \App\Models\Package::active()->count(),
+            'agents' => \App\Models\Agent::where('status', 'active')->count(),
+            'bookings' => \App\Models\Booking::count(),
+            'destinations' => \App\Models\Package::active()->distinct('type')->count('type'),
+        ],
+    ]);
+});
 
 // Auth
 Route::middleware('guest')->group(function () {
