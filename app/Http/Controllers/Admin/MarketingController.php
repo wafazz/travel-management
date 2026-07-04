@@ -12,7 +12,9 @@ class MarketingController extends Controller
     public function index(Request $request)
     {
         $agent = $request->user()->agent;
-        abort_unless($agent, 404);
+        if (! $agent) {
+            return view('admin.agent_only', ['title' => 'Marketing Tools', 'what' => 'referral links']);
+        }
 
         $referralUrl = url('/a/'.$agent->agent_code);
         $referralQr = base64_encode(QrCode::format('svg')->size(180)->generate($referralUrl));

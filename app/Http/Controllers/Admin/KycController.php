@@ -12,7 +12,9 @@ class KycController extends Controller
     public function show(Request $request)
     {
         $agent = $request->user()->agent;
-        abort_unless($agent, 404);
+        if (! $agent) {
+            return view('admin.agent_only', ['title' => 'KYC Verification', 'what' => 'KYC to submit']);
+        }
 
         return view('admin.kyc.show', compact('agent'));
     }

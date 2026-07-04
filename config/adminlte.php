@@ -363,16 +363,19 @@ return [
             'text' => 'My Wallet',
             'route' => 'admin.wallet.index',
             'icon' => 'fas fa-fw fa-wallet',
+            'can' => 'is-agent',
         ],
         [
             'text' => 'Marketing',
             'route' => 'admin.marketing.index',
             'icon' => 'fas fa-fw fa-bullhorn',
+            'can' => 'is-agent',
         ],
         [
             'text' => 'My KYC',
             'route' => 'admin.kyc.show',
             'icon' => 'fas fa-fw fa-id-card',
+            'can' => 'is-agent',
         ],
         [
             'text' => 'KYC Review',
