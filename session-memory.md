@@ -18,9 +18,11 @@
 - **BS note:** AdminLTE 3 = BS4 (admin only); public pages use BS5.3. Revisit if BS5 needed everywhere (→ AdminLTE 4).
 - **Key files:** app/Services/AgentTreeService.php, AgentRegistrationService.php · app/Models/{Agent,Setting,User} · Console/Commands/CheckHierarchy.php (dev diagnostic).
 
+- **Phase 3 `[✔]`**: `packages` + 4 type-extension tables (umrah/flight/hotel/tour), `Package::details()` match() polymorphic, auto-slug, admin resource CRUD (image upload, dynamic per-type JS fields, type immutable on edit, packages.manage gated), public listing (BS5.3 + type filter) + detail, agent landing `/{code}/p/{slug}` carries referrer. VERIFIED over HTTP. storage:link done. Demo data: 3 packages + demo agent WHLPVAZY.
+- **Route invariant:** `{code}/p/{package}` catch-all stays LAST in web.php.
+
 ## Next Tasks
-- [ ] Phase 3: product catalog (packages + umrah/flight/hotel/tour extensions, admin CRUD, public listing, agent landing /{code}/p/{slug})
-- [ ] Phase 4: booking engine + state machine
+- [ ] Phase 4: booking engine — `bookings` table, `BookingStatus` enum + allowedNext(), `BookingService::transition()`, checkout flow (carry agent from landing), admin bookings DataTable
 - [ ] Phase 5: commission engine (consumes commission_levels for dynamic-depth cascade)
 
 ## Key Decisions

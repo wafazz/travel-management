@@ -96,17 +96,18 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 3 — Product Catalog `[ ]`
+## PHASE 3 — Product Catalog `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P3-01 | Migration `packages` (type, name, slug, price, commission_override_pct) | P0-02 | `[ ]` |
-| P3-02 | Type extensions: umrah / flight / hotel / tour (1:1 detail tables) | P3-01 | `[ ]` |
-| P3-03 | Admin CRUD packages + image upload (validated) | P3-01, P0-07 | `[ ]` |
-| P3-04 | Public package listing + detail page (Blade) | P3-01 | `[ ]` |
-| P3-05 | Per-agent landing `/{code}/p/{slug}` | P1-07, P3-04 | `[ ]` |
+| P3-01 | Migration `packages` (type, name, slug auto, price, commission_override_pct, is_active, image) | P0-02 | `[✔]` |
+| P3-02 | Type extensions: `package_umrah/flight/hotel/tour` (1:1) + `Package::details()` match() | P3-01 | `[✔]` |
+| P3-03 | Admin resource CRUD + image upload + dynamic per-type fields (validated, type immutable on edit) | P3-01, P0-07 | `[✔]` |
+| P3-04 | Public listing (BS5.3, type filter) + detail page (renders type details) | P3-01 | `[✔]` |
+| P3-05 | Per-agent landing `/{code}/p/{slug}` (carries referring agent) | P1-07, P3-04 | `[✔]` |
 
-**Exit:** Packages managed by admin; visible on agent referral pages.
+**Exit:** ✔ Verified over HTTP — public `/packages` lists + filters by type, `/packages/{slug}` shows umrah details (Swissotel), `/{code}/p/{slug}` shows "viewing via agent Demo Agent", admin index+create 200. `Package::details()` polymorphic resolution confirmed (umrah→Saudia). storage:link done.
+**Route order invariant:** catch-all `{code}/p/{package}` kept LAST in web.php.
 
 ---
 
@@ -246,7 +247,7 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 3 / 11 (Phase 0 `[✔]`, Phase 1 `[✔]`, Phase 2 `[✔]`)
-- **Current:** Phase 3 (Product Catalog) — next up
+- **Phases done:** 4 / 11 (Phase 0-3 `[✔]`)
+- **Current:** Phase 4 (Booking Engine) — next up
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

@@ -334,7 +334,7 @@ return [
         ['header' => 'CATALOG & SALES'],
         [
             'text' => 'Packages',
-            'url' => 'admin/packages',
+            'route' => 'admin.packages.index',
             'icon' => 'fas fa-fw fa-suitcase-rolling',
         ],
         [
@@ -345,7 +345,7 @@ return [
         ['header' => 'COMMISSION & WALLET'],
         [
             'text' => 'Commission Levels',
-            'url' => 'admin/commission-levels',
+            'route' => 'admin.commission-levels.index',
             'icon' => 'fas fa-fw fa-layer-group',
         ],
         [
@@ -361,7 +361,7 @@ return [
         ['header' => 'SYSTEM'],
         [
             'text' => 'Layer Settings',
-            'url' => 'admin/settings/layers',
+            'route' => 'admin.settings.layers',
             'icon' => 'fas fa-fw fa-cogs',
         ],
         [
