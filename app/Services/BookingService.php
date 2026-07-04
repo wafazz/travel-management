@@ -15,7 +15,7 @@ class BookingService
      */
     public function create(Package $package, array $customer, ?int $agentId = null): Booking
     {
-        return Booking::create([
+        $booking = Booking::create([
             'package_id' => $package->id,
             'agent_id' => $agentId,
             'customer_name' => $customer['customer_name'],
@@ -24,6 +24,11 @@ class BookingService
             'amount' => $package->price,
             'status' => BookingStatus::PendingPayment,
         ]);
+
+        $agentUser = $booking->agent?->user;
+        $agentUser?->notify(new \App\Notifications\NewBookingNotification($booking));
+
+        return $booking;
     }
 
     /**

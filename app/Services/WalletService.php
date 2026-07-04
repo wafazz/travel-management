@@ -62,6 +62,7 @@ class WalletService
     {
         $holdDays = (int) Setting::get('hold_days', 30);
         $matureAt = now()->addDays($holdDays);
+        $creditedPerAgent = [];
 
         foreach ($run->splits()->where('is_reversal', false)->where('amount', '>', 0)->get() as $split) {
             $already = WalletTransaction::where('reference_type', 'commission_split')
@@ -76,6 +77,16 @@ class WalletService
                 'mature_at' => $matureAt,
                 'description' => 'Commission L'.$split->level.' (run #'.$run->id.')',
             ]);
+
+            if ($split->agent_id) {
+                $creditedPerAgent[$split->agent_id] = ($creditedPerAgent[$split->agent_id] ?? 0) + (float) $split->amount;
+            }
+        }
+
+        // Notify each credited agent once with their total for this run.
+        foreach ($creditedPerAgent as $agentId => $total) {
+            $user = Agent::with('user')->find($agentId)?->user;
+            $user?->notify(new \App\Notifications\CommissionPromotedNotification($total, $run->id));
         }
     }
 
@@ -169,12 +180,14 @@ class WalletService
     public function approveWithdrawal(Withdrawal $withdrawal, ?int $userId = null): void
     {
         $withdrawal->update(['status' => 'approved', 'processed_by' => $userId, 'processed_at' => now()]);
+        $this->notifyWithdrawal($withdrawal);
     }
 
     /** Mark an approved withdrawal as paid out (funds already reserved at request time). */
     public function markPaid(Withdrawal $withdrawal, ?int $userId = null): void
     {
         $withdrawal->update(['status' => 'paid', 'processed_by' => $userId, 'processed_at' => now()]);
+        $this->notifyWithdrawal($withdrawal);
     }
 
     /** Reject a withdrawal — refunds the reserved amount back to available. */
@@ -192,5 +205,12 @@ class WalletService
             ]);
             $withdrawal->update(['status' => 'rejected', 'processed_by' => $userId, 'processed_at' => now()]);
         });
+        $this->notifyWithdrawal($withdrawal);
+    }
+
+    private function notifyWithdrawal(Withdrawal $withdrawal): void
+    {
+        $user = Agent::with('user')->find($withdrawal->agent_id)?->user;
+        $user?->notify(new \App\Notifications\WithdrawalStatusNotification($withdrawal));
     }
 }

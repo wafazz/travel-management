@@ -12,6 +12,13 @@ class Agent extends Model
         'agent_code',
         'status',
         'kyc_status',
+        'kyc_document',
+        'kyc_note',
+        'kyc_submitted_at',
+    ];
+
+    protected $casts = [
+        'kyc_submitted_at' => 'datetime',
     ];
 
     public function user()

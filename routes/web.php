@@ -5,6 +5,9 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\CommissionLevelController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\KycController;
+use App\Http\Controllers\Admin\MarketingController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\WalletController;
@@ -51,6 +54,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
     Route::middleware('permission:agents.manage')->group(function () {
         Route::get('agents', [AgentController::class, 'index'])->name('agents.index');
         Route::post('agents/{agent}/kyc', [AgentController::class, 'approveKyc'])->name('agents.kyc');
+    });
+
+    // Notifications (own).
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::get('notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+
+    // Agent marketing tools + KYC submission.
+    Route::get('marketing', [MarketingController::class, 'index'])->name('marketing.index');
+    Route::get('kyc', [KycController::class, 'show'])->name('kyc.show');
+    Route::post('kyc', [KycController::class, 'submit'])->name('kyc.submit');
+
+    // KYC review queue (agents.manage gated).
+    Route::middleware('permission:agents.manage')->group(function () {
+        Route::get('kyc/review', [KycController::class, 'review'])->name('kyc.review');
+        Route::post('kyc/{agent}/approve', [KycController::class, 'approve'])->name('kyc.approve');
+        Route::post('kyc/{agent}/reject', [KycController::class, 'reject'])->name('kyc.reject');
     });
 
     // Package catalog (packages.manage gated).

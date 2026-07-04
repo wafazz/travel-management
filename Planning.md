@@ -188,13 +188,16 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 9 — Notifications & Marketing `[ ]`
+## PHASE 9 — Notifications & Marketing `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P9-01 | Email/DB notifications: new booking, commission promoted, withdrawal status | P5-08 | `[ ]` |
-| P9-02 | Referral link + QR generator per agent | P1-07 | `[ ]` |
-| P9-03 | KYC upload + admin review screen | P1-03 | `[ ]` |
+| P9-01 | DB notifications (New booking / Commission promoted / Withdrawal status) wired into services + notifications page (mark read) | P5-08 | `[✔]` |
+| P9-02 | Marketing page — referral link + per-package sell links, QR (simple-qrcode SVG, inline base64), copy buttons | P1-07 | `[✔]` |
+| P9-03 | KYC upload (agent) + admin review queue (approve/reject with note) + kyc doc columns | P1-03 | `[✔]` |
+
+**Exit:** ✔ Verified — new booking notifies agent; promote fires "RM168 credited" notification; pages 200. Marketing renders QR (data:svg) + a/WHLPVAZY link. Agent KYC page shows verified; admin KYC review 200. `Paginator::useBootstrapFour()` for AdminLTE. 23 tests pass.
+**Notify points:** `BookingService::create` (new booking), `WalletService::creditRun` (commission, per-agent total), withdrawal approve/paid/reject.
 
 ---
 
@@ -252,8 +255,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 9 / 11 (Phase 0-8 `[✔]`)
-- **Current:** Phase 9 (Notifications & Marketing) — next up
+- **Phases done:** 10 / 11 (Phase 0-9 `[✔]`)
+- **Current:** Phase 10 (Hardening & Deploy) — final phase
 - **Tests:** 23 pass (9 commission + 7 wallet + 5 payment + 2 example) + hierarchy diagnostic
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

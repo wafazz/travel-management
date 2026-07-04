@@ -320,6 +320,11 @@ return [
             'route' => 'admin.dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
         ],
+        [
+            'text' => 'Notifications',
+            'route' => 'admin.notifications.index',
+            'icon' => 'fas fa-fw fa-bell',
+        ],
         ['header' => 'AGENTS'],
         [
             'text' => 'Agent Tree',
@@ -358,6 +363,22 @@ return [
             'text' => 'My Wallet',
             'route' => 'admin.wallet.index',
             'icon' => 'fas fa-fw fa-wallet',
+        ],
+        [
+            'text' => 'Marketing',
+            'route' => 'admin.marketing.index',
+            'icon' => 'fas fa-fw fa-bullhorn',
+        ],
+        [
+            'text' => 'My KYC',
+            'route' => 'admin.kyc.show',
+            'icon' => 'fas fa-fw fa-id-card',
+        ],
+        [
+            'text' => 'KYC Review',
+            'route' => 'admin.kyc.review',
+            'icon' => 'fas fa-fw fa-user-check',
+            'can' => 'agents.manage',
         ],
         [
             'text' => 'Withdrawals',

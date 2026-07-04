@@ -32,9 +32,10 @@
 
 - **Phase 8 `[✔]`**: DashboardController branches by role (admin stats+Chart.js 6mo bar / agent self-dashboard). Agent tree viewer (recursive `_node` partial, collapsible, level badges; admin=forest, agent=own subtree). Agents list + KYC approve (agents.manage). PDF receipts (bookings/{b}/receipt) + wallet statement (wallet/statement) via dompdf. Commission report = Phase 5 index/show reused. VERIFIED HTTP incl. agent 403 on agents list. 23 tests still pass.
 
+- **Phase 9 `[✔]`**: DB notifications (NewBooking/CommissionPromoted/WithdrawalStatus) wired into BookingService::create, WalletService::creditRun (per-agent total) + withdrawal methods; notifications page + mark-read. Marketing page (referral + per-package links, QR via simplesoftwareio/simple-qrcode SVG inline base64, copy btns). KYC: agent upload page (kyc_document/kyc_note/kyc_submitted_at cols) + admin review queue (approve/reject-with-note). Paginator::useBootstrapFour() in AppServiceProvider. VERIFIED HTTP. 23 tests pass.
+
 ## Next Tasks
-- [ ] Phase 9: Notifications & Marketing — email/DB notifications (new booking, commission promoted, withdrawal status), referral link + QR generator, KYC upload + admin review.
-- [ ] Phase 10: Hardening & deploy (security pass, seed demo, 2FA super_admin, deploy recipe).
+- [ ] Phase 10 (FINAL): Hardening & deploy — security pass (authz on all routes, file-upload validation, CSRF), demo seed, 2FA super_admin, deploy recipe + env checklist.
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).
