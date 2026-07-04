@@ -28,8 +28,10 @@
 
 - **Phase 6 `[✔]`**: `wallet_transactions` append-only ledger (pending/available deltas + snapshots; agent_id null = HQ wallet), `WalletService` (balances/post/creditRun/matureHolds/clawbackRun/requestWithdrawal/approve/markPaid/reject). Wired: promote()→creditRun (pending, idempotent per split), reverse()→clawback. `wallet:mature` cmd scheduled daily (hold_days). `withdrawals` table + agent Wallet page (KYC-gated request reserves available) + admin queue (approve/paid/reject-refund) + HQ wallet display. **7/7 wallet tests, 18 total pass.** Demo: WHLPVAZY kyc approved, pending 168; HQ pending 126.
 
+- **Phase 7 `[✔]`**: `payment_attempts` table (pending bank uploads / gateway sessions) → `PaymentAttemptService::confirm()` converts to real `payments` row via PaymentService (keeps confirmed-money invariant). Manual bank upload (proof) → admin verify/reject on booking show. Gateway stub (ToyyibPay/Bayarcash) → sandbox page → callback. **IDEMPOTENT callback** (no-op if non-pending). Callback CSRF-exempt `pay/callback/*`. Public: /pay/{ref}, /pay/stub, /pay/callback. **5/5 payment tests, 23 total.** HTTP verified full flow + dup-callback=1 payment. Demo booking BK-MVCUE5ML paid via gateway.
+
 ## Next Tasks
-- [ ] Phase 7: Payments — manual bank transfer upload + verify, ToyyibPay/Bayarcash FPX stubs, idempotent callback → booking paid (already fires commission).
+- [ ] Phase 8: Reporting & Dashboards — dashboard stats (Chart.js), agent tree viewer (collapsible), commission report drill, agent dashboard (my sales/downline/wallet), PDF receipts + statements (dompdf).
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

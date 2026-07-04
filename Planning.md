@@ -161,15 +161,15 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 7 — Payments `[ ]`
+## PHASE 7 — Payments `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P7-01 | Manual bank transfer upload + admin verify → booking.paid | P4-03 | `[ ]` |
-| P7-02 | ToyyibPay / Bayarcash (FPX) stub integration | P4-03 | `[ ]` |
-| P7-03 | Payment callback → idempotent booking.paid → fire commission | P7-02, P5-06 | `[ ]` |
+| P7-01 | `payment_attempts` table + manual bank upload (proof) → admin verify → confirmed payment | P4-03 | `[✔]` |
+| P7-02 | ToyyibPay / Bayarcash (FPX) stub: `PaymentAttemptService::createGateway()` + sandbox stub page | P4-03 | `[✔]` |
+| P7-03 | Idempotent callback → `confirm()` (no-op if non-pending) → PaymentService → fires commission | P7-02, P5-06 | `[✔]` |
 
-**Exit:** At least manual payment fully working end-to-end.
+**Exit:** ✔ **5/5 payment tests (23 total).** Design: `payment_attempts` (pending) → confirm → real `payments` row (keeps confirmed-money invariant). Manual upload awaits verify; gateway stub → callback. HTTP verified: checkout→pay→stub→callback→paid→commission; **duplicate callback = 1 payment** (idempotent). Callback CSRF-exempt (`pay/callback/*`) for real gateways. Partial gateway pay → partially_paid. Concurrent full attempts → 2nd fails (balance guard).
 
 ---
 
@@ -251,8 +251,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 7 / 11 (Phase 0-6 `[✔]`)
-- **Current:** Phase 7 (Payments — real gateways) — next up
-- **Tests:** 18 pass (9 commission + 7 wallet + 2 example) + hierarchy diagnostic
+- **Phases done:** 8 / 11 (Phase 0-7 `[✔]`)
+- **Current:** Phase 8 (Reporting & Dashboards) — next up
+- **Tests:** 23 pass (9 commission + 7 wallet + 5 payment + 2 example) + hierarchy diagnostic
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

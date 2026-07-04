@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\WithdrawalController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PackageBrowseController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
@@ -33,6 +34,13 @@ Route::get('checkout/{package}', [CheckoutController::class, 'show'])->name('che
 Route::post('checkout/{package}', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('confirmation/{ref}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 
+// Payment
+Route::get('pay/{ref}', [PaymentController::class, 'pay'])->name('pay.show');
+Route::post('pay/{ref}/manual', [PaymentController::class, 'manual'])->name('pay.manual');
+Route::post('pay/{ref}/online', [PaymentController::class, 'online'])->name('pay.online');
+Route::get('pay/stub/{attempt}', [PaymentController::class, 'stub'])->name('pay.stub');
+Route::match(['get', 'post'], 'pay/callback/{attempt}', [PaymentController::class, 'callback'])->name('pay.callback');
+
 // Admin panel
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|admin|agent'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -48,6 +56,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
         Route::post('bookings/{booking}/transition', [BookingController::class, 'transition'])->name('bookings.transition');
         Route::post('bookings/{booking}/payments', [BookingController::class, 'recordPayment'])->name('bookings.payments');
+        Route::post('attempts/{attempt}/verify', [BookingController::class, 'verifyAttempt'])->name('attempts.verify');
+        Route::post('attempts/{attempt}/reject', [BookingController::class, 'rejectAttempt'])->name('attempts.reject');
     });
 
     // Commission runs — view gated by commission.view, promote by commission.adjust (KPDN gate).

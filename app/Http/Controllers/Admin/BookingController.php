@@ -6,7 +6,9 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\PaymentAttempt;
 use App\Services\BookingService;
+use App\Services\PaymentAttemptService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -23,11 +25,27 @@ class BookingController extends Controller
     public function show(Booking $booking)
     {
         $booking->load('package', 'agent.user', 'payments.recorder');
+        $attempts = PaymentAttempt::where('booking_id', $booking->id)->latest()->get();
 
         return view('admin.bookings.show', [
             'booking' => $booking,
             'methods' => Payment::METHODS,
+            'attempts' => $attempts,
         ]);
+    }
+
+    public function verifyAttempt(PaymentAttempt $attempt, PaymentAttemptService $service)
+    {
+        $service->confirm($attempt, ['verified_by_admin' => true]);
+
+        return back()->with('status', "Attempt #{$attempt->id} verified.");
+    }
+
+    public function rejectAttempt(PaymentAttempt $attempt, PaymentAttemptService $service)
+    {
+        $service->reject($attempt);
+
+        return back()->with('status', "Attempt #{$attempt->id} rejected.");
     }
 
     public function recordPayment(Request $request, Booking $booking, PaymentService $service)

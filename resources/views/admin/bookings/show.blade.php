@@ -29,6 +29,32 @@
                 </div>
             </div>
 
+            {{-- Payment attempts awaiting verification --}}
+            @if ($attempts->where('status', 'pending')->count())
+                <div class="card card-warning">
+                    <div class="card-header"><h3 class="card-title mb-0">Attempts awaiting verification</h3></div>
+                    <div class="card-body table-responsive p-0">
+                        <table class="table mb-0">
+                            <thead><tr><th>Channel</th><th>Amount</th><th>Ref</th><th>Proof</th><th class="text-right">Action</th></tr></thead>
+                            <tbody>
+                                @foreach ($attempts->where('status', 'pending') as $at)
+                                    <tr>
+                                        <td class="text-capitalize">{{ str_replace('_', ' ', $at->channel) }}</td>
+                                        <td>RM {{ number_format($at->amount, 2) }}</td>
+                                        <td>{{ $at->reference ?? '—' }}</td>
+                                        <td>@if ($at->proof_path)<a href="{{ asset('storage/'.$at->proof_path) }}" target="_blank">view</a>@else — @endif</td>
+                                        <td class="text-right">
+                                            <form action="{{ route('admin.attempts.verify', $at) }}" method="post" class="d-inline">@csrf<button class="btn btn-xs btn-success">Verify</button></form>
+                                            <form action="{{ route('admin.attempts.reject', $at) }}" method="post" class="d-inline" onsubmit="return confirm('Reject?')">@csrf<button class="btn btn-xs btn-outline-danger">Reject</button></form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
             {{-- Payment history --}}
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Payment history</h3></div>

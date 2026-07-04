@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         ]);
+
+        // Real payment gateways POST callbacks cross-origin without a CSRF token.
+        $middleware->validateCsrfTokens(except: ['pay/callback/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
