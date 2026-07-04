@@ -47,8 +47,10 @@
                 <div class="card-body">
                     <div class="text-muted small">Price</div>
                     <div class="display-6 fw-bold text-primary mb-3">RM {{ number_format($package->price, 2) }}</div>
-                    <a href="#" class="btn btn-primary btn-lg w-100 disabled">Book Now</a>
-                    <p class="text-muted small text-center mt-2 mb-0">Booking checkout arrives in Phase 4.</p>
+                    <a href="{{ route('checkout.show', $package) }}{{ $agent ? '?ref='.$agent->agent_code : '' }}" class="btn btn-primary btn-lg w-100">Book Now</a>
+                    @if ($agent)
+                        <p class="text-muted small text-center mt-2 mb-0">Booking will be credited to {{ $agent->agent_code }}.</p>
+                    @endif
                 </div>
             </div>
         </div>

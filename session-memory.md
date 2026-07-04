@@ -21,9 +21,10 @@
 - **Phase 3 `[✔]`**: `packages` + 4 type-extension tables (umrah/flight/hotel/tour), `Package::details()` match() polymorphic, auto-slug, admin resource CRUD (image upload, dynamic per-type JS fields, type immutable on edit, packages.manage gated), public listing (BS5.3 + type filter) + detail, agent landing `/{code}/p/{slug}` carries referrer. VERIFIED over HTTP. storage:link done. Demo data: 3 packages + demo agent WHLPVAZY.
 - **Route invariant:** `{code}/p/{package}` catch-all stays LAST in web.php.
 
+- **Phase 4 `[✔]`**: `bookings` table (booking_ref auto, agent attribution), `BookingStatus` enum + allowedNext() state machine (draft→pending→paid→fulfilled/refunded), `BookingService::create()`+`transition()` (single mutator, onPaid/onRefunded HOOK STUBS for Phase 5), checkout flow (BS5.3, carries ?ref=CODE) → confirmation, admin bookings DataTable + transition dropdown + show. VERIFIED: illegal transition blocked, paid sets paid_at, HTTP checkout→booking→admin all green. Demo booking BK-535ZN3TD exists.
+
 ## Next Tasks
-- [ ] Phase 4: booking engine — `bookings` table, `BookingStatus` enum + allowedNext(), `BookingService::transition()`, checkout flow (carry agent from landing), admin bookings DataTable
-- [ ] Phase 5: commission engine (consumes commission_levels for dynamic-depth cascade)
+- [ ] Phase 5 (🔒 GATED): Commission engine — `commission_runs` (UNIQUE booking_id) + `commission_splits`, `CommissionService::calculate()` (pure, walks uplineChain × commission_levels = DYNAMIC DEPTH), snapshot level+percent on split, orphan→HQ wallet, idempotent commit(), reverse(). Wire into BookingService onPaid/onRefunded. Default-deny (pending, promote via commission.adjust). Tests.
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

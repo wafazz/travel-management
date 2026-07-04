@@ -111,17 +111,18 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 4 — Booking Engine `[ ]`
+## PHASE 4 — Booking Engine `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P4-01 | Migration `bookings` (customer, agent_id, package_id, amount, status) | P3-01 | `[ ]` |
-| P4-02 | `BookingStatus` enum + `allowedNext()` allow-list | P4-01 | `[ ]` |
-| P4-03 | `BookingService::transition()` single mutator (fires hooks) | P4-02 | `[ ]` |
-| P4-04 | Checkout flow (Blade): package → customer info → create booking | P4-01, P3-04 | `[ ]` |
-| P4-05 | Admin bookings list (DataTables, numeric ID col) + status actions | P4-01, P0-07 | `[ ]` |
+| P4-01 | Migration `bookings` (booking_ref, package_id, agent_id, customer_*, amount, status, paid_at) | P3-01 | `[✔]` |
+| P4-02 | `BookingStatus` enum + `allowedNext()` allow-list (+ label/badge helpers) | P4-01 | `[✔]` |
+| P4-03 | `BookingService::create()` + `transition()` single mutator (fires onPaid/onRefunded hooks — Phase 5 wires commission) | P4-02 | `[✔]` |
+| P4-04 | Checkout flow (BS5.3): package → customer info → booking → confirmation, carries agent ref | P4-01, P3-04 | `[✔]` |
+| P4-05 | Admin bookings DataTable + per-booking status transition dropdown + show page | P4-01, P0-07 | `[✔]` |
 
-**Exit:** Bookings created via agent link, transition through states.
+**Exit:** ✔ Verified — state machine: create→pending, →paid sets `paid_at`, illegal paid→pending BLOCKED, refunded terminal. HTTP: checkout carried agent WHLPVAZY → booking BK-535ZN3TD created → confirmation → appears in admin list with customer+agent. `bookings.manage` gated.
+**Hook point:** `BookingService::fireHooks()` — `onPaid()`/`onRefunded()` are stubs ready for Phase 5 commission wiring.
 
 ---
 
@@ -247,7 +248,7 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 4 / 11 (Phase 0-3 `[✔]`)
-- **Current:** Phase 4 (Booking Engine) — next up
+- **Phases done:** 5 / 11 (Phase 0-4 `[✔]`)
+- **Current:** Phase 5 (Commission Engine 🔒) — next up; the dynamic-depth cascade payout
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

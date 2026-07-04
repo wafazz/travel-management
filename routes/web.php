@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CommissionLevelController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PackageBrowseController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,11 @@ Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middle
 Route::get('packages', [PackageBrowseController::class, 'index'])->name('packages.index');
 Route::get('packages/{package}', [PackageBrowseController::class, 'show'])->name('packages.show');
 
+// Checkout
+Route::get('checkout/{package}', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('checkout/{package}', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('confirmation/{ref}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
+
 // Admin panel
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|admin|agent'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -30,6 +37,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
     // Package catalog (packages.manage gated).
     Route::middleware('permission:packages.manage')->group(function () {
         Route::resource('packages', PackageController::class)->except(['show']);
+    });
+
+    // Bookings (bookings.manage gated).
+    Route::middleware('permission:bookings.manage')->group(function () {
+        Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::post('bookings/{booking}/transition', [BookingController::class, 'transition'])->name('bookings.transition');
     });
 
     // Dynamic layer configuration (settings.manage gated).

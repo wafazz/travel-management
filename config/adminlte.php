@@ -339,7 +339,7 @@ return [
         ],
         [
             'text' => 'Bookings',
-            'url' => 'admin/bookings',
+            'route' => 'admin.bookings.index',
             'icon' => 'fas fa-fw fa-receipt',
         ],
         ['header' => 'COMMISSION & WALLET'],
