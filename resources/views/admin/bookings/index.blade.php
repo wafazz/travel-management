@@ -25,6 +25,7 @@
                         <th>Customer</th>
                         <th>Agent</th>
                         <th>Amount</th>
+                        <th>Balance</th>
                         <th>Status</th>
                         <th class="text-right">Actions</th>
                     </tr>
@@ -38,10 +39,11 @@
                             <td>{{ $b->customer_name }}</td>
                             <td>{{ $b->agent?->agent_code ?? '—' }}</td>
                             <td>{{ number_format($b->amount, 2) }}</td>
+                            <td class="{{ $b->balance() > 0 ? 'text-danger' : 'text-success' }}">{{ number_format($b->balance(), 2) }}</td>
                             <td><span class="badge badge-{{ $b->status->badgeClass() }}">{{ $b->status->label() }}</span></td>
                             <td class="text-right">
-                                @php $next = $b->status->allowedNext(); @endphp
-                                @if (count($next))
+                                @php $next = collect($b->status->allowedNext())->reject(fn ($s) => $s === \App\Enums\BookingStatus::Paid); @endphp
+                                @if ($next->count())
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-xs btn-outline-primary dropdown-toggle" data-toggle="dropdown">Move to</button>
                                         <div class="dropdown-menu dropdown-menu-right">

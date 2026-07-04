@@ -120,9 +120,11 @@ DB_PASSWORD=
 | P4-03 | `BookingService::create()` + `transition()` single mutator (fires onPaid/onRefunded hooks — Phase 5 wires commission) | P4-02 | `[✔]` |
 | P4-04 | Checkout flow (BS5.3): package → customer info → booking → confirmation, carries agent ref | P4-01, P3-04 | `[✔]` |
 | P4-05 | Admin bookings DataTable + per-booking status transition dropdown + show page | P4-01, P0-07 | `[✔]` |
+| P4-06 | **Partial payments** — `payments` ledger + `amount_paid`, `PartiallyPaid` status, `PaymentService::record()`, admin record-payment form + history + balance/progress | P4-03, P4-05 | `[✔]` |
 
-**Exit:** ✔ Verified — state machine: create→pending, →paid sets `paid_at`, illegal paid→pending BLOCKED, refunded terminal. HTTP: checkout carried agent WHLPVAZY → booking BK-535ZN3TD created → confirmation → appears in admin list with customer+agent. `bookings.manage` gated.
-**Hook point:** `BookingService::fireHooks()` — `onPaid()`/`onRefunded()` are stubs ready for Phase 5 commission wiring.
+**Exit:** ✔ Verified — state machine: create→pending, →paid sets `paid_at`, illegal paid→pending BLOCKED, refunded terminal. HTTP: checkout carried agent WHLPVAZY → booking BK-535ZN3TD created → confirmation → appears in admin list. Partial pay: RM1000 on RM2100 → `partially_paid` (paid_at null), overpay BLOCKED, final RM1100 → `paid` + paid_at set, pay-on-paid BLOCKED. `bookings.manage` gated.
+**Updated state machine:** `pending_payment → {partially_paid, paid, cancelled}`, `partially_paid → {paid, cancelled}`. Reaching **Paid is payment-driven** (`PaymentService` when balance clears) — excluded from manual dropdowns.
+**Hook point:** `BookingService::fireHooks()` — `onPaid()` fires ONCE when fully paid (Phase 5 commission), `onRefunded()` stub ready.
 
 ---
 

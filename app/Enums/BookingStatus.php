@@ -6,6 +6,7 @@ enum BookingStatus: string
 {
     case Draft = 'draft';
     case PendingPayment = 'pending_payment';
+    case PartiallyPaid = 'partially_paid';
     case Paid = 'paid';
     case Fulfilled = 'fulfilled';
     case Cancelled = 'cancelled';
@@ -18,7 +19,8 @@ enum BookingStatus: string
     {
         return match ($this) {
             self::Draft => [self::PendingPayment, self::Cancelled],
-            self::PendingPayment => [self::Paid, self::Cancelled],
+            self::PendingPayment => [self::PartiallyPaid, self::Paid, self::Cancelled],
+            self::PartiallyPaid => [self::Paid, self::Cancelled],
             self::Paid => [self::Fulfilled, self::Refunded],
             self::Fulfilled => [self::Refunded],
             self::Cancelled, self::Refunded => [], // terminal
@@ -27,7 +29,7 @@ enum BookingStatus: string
 
     public function canTransitionTo(BookingStatus $target): bool
     {
-        return in_array($target, $this->allowedNext(), true);
+        return \in_array($target, $this->allowedNext(), true);
     }
 
     public function label(): string
@@ -35,6 +37,7 @@ enum BookingStatus: string
         return match ($this) {
             self::Draft => 'Draft',
             self::PendingPayment => 'Pending Payment',
+            self::PartiallyPaid => 'Partially Paid',
             self::Paid => 'Paid',
             self::Fulfilled => 'Fulfilled',
             self::Cancelled => 'Cancelled',
@@ -47,6 +50,7 @@ enum BookingStatus: string
         return match ($this) {
             self::Draft => 'secondary',
             self::PendingPayment => 'warning',
+            self::PartiallyPaid => 'info',
             self::Paid => 'success',
             self::Fulfilled => 'primary',
             self::Cancelled => 'dark',
