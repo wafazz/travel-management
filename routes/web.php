@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\WalletController;
 use App\Http\Controllers\Admin\WithdrawalController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PackageBrowseController;
 use App\Http\Controllers\PaymentController;
@@ -23,11 +24,17 @@ Route::get('/', fn () => view('welcome'));
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1');
     Route::get('register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('register', [AuthController::class, 'register']);
 });
 Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Two-factor challenge (after login, before the 2fa gate — no '2fa' middleware here).
+Route::middleware('auth')->group(function () {
+    Route::get('2fa/challenge', [TwoFactorController::class, 'challenge'])->name('2fa.challenge');
+    Route::post('2fa/challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:6,1')->name('2fa.verify');
+});
 
 // Public catalog
 Route::get('packages', [PackageBrowseController::class, 'index'])->name('packages.index');
@@ -46,8 +53,14 @@ Route::get('pay/stub/{attempt}', [PaymentController::class, 'stub'])->name('pay.
 Route::match(['get', 'post'], 'pay/callback/{attempt}', [PaymentController::class, 'callback'])->name('pay.callback');
 
 // Admin panel
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|admin|agent'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', '2fa', 'role:super_admin|admin|agent'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Account security / two-factor.
+    Route::get('security', [TwoFactorController::class, 'settings'])->name('security');
+    Route::get('security/2fa/setup', [TwoFactorController::class, 'setup'])->name('security.2fa.setup');
+    Route::post('security/2fa/enable', [TwoFactorController::class, 'enable'])->name('security.2fa.enable');
+    Route::post('security/2fa/disable', [TwoFactorController::class, 'disable'])->name('security.2fa.disable');
 
     // Agents — tree is viewable by any agent (own subtree); list/KYC gated by agents.manage.
     Route::get('agents/tree', [AgentController::class, 'tree'])->name('agents.tree');

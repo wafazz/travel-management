@@ -393,9 +393,9 @@ return [
             'icon' => 'fas fa-fw fa-cogs',
         ],
         [
-            'text' => 'Roles & Access',
-            'url' => 'admin/roles',
-            'icon' => 'fas fa-fw fa-user-shield',
+            'text' => 'Security (2FA)',
+            'route' => 'admin.security',
+            'icon' => 'fas fa-fw fa-shield-alt',
         ],
     ],
 

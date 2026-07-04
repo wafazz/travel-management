@@ -34,8 +34,13 @@
 
 - **Phase 9 `[✔]`**: DB notifications (NewBooking/CommissionPromoted/WithdrawalStatus) wired into BookingService::create, WalletService::creditRun (per-agent total) + withdrawal methods; notifications page + mark-read. Marketing page (referral + per-package links, QR via simplesoftwareio/simple-qrcode SVG inline base64, copy btns). KYC: agent upload page (kyc_document/kyc_note/kyc_submitted_at cols) + admin review queue (approve/reject-with-note). Paginator::useBootstrapFour() in AppServiceProvider. VERIFIED HTTP. 23 tests pass.
 
+- **Phase 10 `[✔]` FINAL**: security pass (authz audit = 0 unguarded admin routes, login+2fa throttle:6,1, upload validation, callback CSRF-exempt+idempotent). `DemoSeeder` (agent chain Aisyah→Bakri→Chong + 4 packages). **2FA (TOTP)** via pragmarx/google2fa: Security page + setup(QR)/challenge/EnsureTwoFactor middleware (opt-in, enforced once enabled) — CAUGHT+FIXED bug: 2FA cols missing from User $fillable. `DEPLOY.md` recipe. **27 tests pass.**
+
+## 🎉 BUILD COMPLETE — all 11 phases shipped
+Remaining = Fakrul-side: rotate admin pw, KPDN licence (before promoting real commission), swap payment stubs for live gateway creds, deploy per DEPLOY.md.
+
 ## Next Tasks
-- [ ] Phase 10 (FINAL): Hardening & deploy — security pass (authz on all routes, file-upload validation, CSRF), demo seed, 2FA super_admin, deploy recipe + env checklist.
+- [ ] (Fakrul) production deploy + legal/KPDN + live payment gateway creds
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

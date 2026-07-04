@@ -201,14 +201,16 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 10 — Hardening & Deploy `[ ]`
+## PHASE 10 — Hardening & Deploy `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P10-01 | Security pass: authz on every route, file-upload validation, CSRF | all | `[ ]` |
-| P10-02 | Seed demo data + smoke test full flow on XAMPP | all | `[ ]` |
-| P10-03 | 2FA for super_admin | P1-02 | `[ ]` |
-| P10-04 | Deployment recipe + env checklist | all | `[ ]` |
+| P10-01 | Security pass: authz audit (0 admin routes without auth), login+2fa `throttle:6,1`, upload validation, CSRF (callback exempt+idempotent) | all | `[✔]` |
+| P10-02 | `DemoSeeder` (agent chain + packages) + full-flow smoke on XAMPP | all | `[✔]` |
+| P10-03 | 2FA (TOTP) — google2fa + setup/challenge/enforce middleware; opt-in, enforced once enabled | P1-02 | `[✔]` |
+| P10-04 | `DEPLOY.md` — env checklist, scheduler/queue, security checklist, smoke test, KPDN gate | all | `[✔]` |
+
+**Exit:** ✔ **27 tests pass** (4 new 2FA). Caught+fixed real bug: User 2FA columns missing from `$fillable` (would've broken enable). Audit: all `/admin/*` behind auth+2fa+role. HTTP: login/dashboard/security/2FA-setup all 200. DemoSeeder → 4 agents / 7 packages.
 
 ---
 
@@ -255,8 +257,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 10 / 11 (Phase 0-9 `[✔]`)
-- **Current:** Phase 10 (Hardening & Deploy) — final phase
-- **Tests:** 23 pass (9 commission + 7 wallet + 5 payment + 2 example) + hierarchy diagnostic
+- **Phases done:** 11 / 11 `[✔]` — **BUILD COMPLETE**
+- **Tests:** 27 pass (9 commission + 7 wallet + 5 payment + 4 2FA + 2 example) + hierarchy diagnostic
+- **Remaining (Fakrul-side):** rotate super-admin password, KPDN licence before promoting real commissions, swap payment stubs for live gateway creds, production deploy per DEPLOY.md
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build
