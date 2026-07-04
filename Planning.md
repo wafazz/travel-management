@@ -43,48 +43,50 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 0 — Foundation & Setup `[ ]`
+## PHASE 0 — Foundation & Setup `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P0-01 | `composer create-project laravel/laravel:^12` in project root | — | `[ ]` |
-| P0-02 | Configure `.env` for XAMPP MySQL **:3307**, create `travel_mgmt` DB | P0-01 | `[ ]` |
-| P0-03 | Install AdminLTE (jeroennoten/laravel-adminlte or manual assets) + publish | P0-01 | `[ ]` |
-| P0-04 | Wire latest Bootstrap 5.3 via AdminLTE bundle; verify assets compile | P0-03 | `[ ]` |
-| P0-05 | Install `spatie/laravel-permission`, publish + migrate | P0-01 | `[ ]` |
-| P0-06 | Install `barryvdh/laravel-dompdf` | P0-01 | `[ ]` |
-| P0-07 | Base Blade layout: `layouts/admin.blade.php` (AdminLTE sidebar/topbar/footer) | P0-03 | `[ ]` |
-| P0-08 | Set queue driver = database; run `queue:table` migration | P0-01 | `[ ]` |
-| P0-09 | Git init + first commit | P0-01 | `[ ]` |
+| P0-01 | `composer create-project laravel/laravel:^12` in project root | — | `[✔]` |
+| P0-02 | Configure `.env` for XAMPP MySQL **:3307**, create `travel_mgmt` DB | P0-01 | `[✔]` |
+| P0-03 | Install AdminLTE (jeroennoten/laravel-adminlte v3.16) + publish | P0-01 | `[✔]` |
+| P0-04 | Bootstrap split: **AdminLTE 3 (BS4) for admin**, **BS5.3 CDN for public** layout | P0-03 | `[✔]` |
+| P0-05 | Install `spatie/laravel-permission` v8, publish + migrate | P0-01 | `[✔]` |
+| P0-06 | Install `barryvdh/laravel-dompdf` v3 | P0-01 | `[✔]` |
+| P0-07 | Base layouts: `admin.dashboard` (adminlte::page) + `layouts/public` (BS5.3) | P0-03 | `[✔]` |
+| P0-08 | Queue driver = database (`QUEUE_CONNECTION=database`, jobs table migrated) | P0-01 | `[✔]` |
+| P0-09 | Git init + first commit | P0-01 | `[✔]` |
 
-**Exit:** Laravel 12 boots on XAMPP, AdminLTE layout renders, DB connects on 3307.
+**Exit:** ✔ Laravel 12 boots on XAMPP, `/admin/dashboard` renders AdminLTE, `/` renders BS5.3, DB connects on 3307.
+**Note:** AdminLTE 3 ships Bootstrap 4.6 (admin only); public-facing pages use Bootstrap 5.3 (latest). If you want BS5 *everywhere*, we'd swap admin to AdminLTE 4 assets (no mature Laravel wrapper) — flag to revisit.
 
 ---
 
-## PHASE 1 — Auth, Roles & Agent Hierarchy `[ ]`
+## PHASE 1 — Auth, Roles & Agent Hierarchy `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P1-01 | Auth scaffolding (Breeze Blade) — login/register/reset | P0-05 | `[ ]` |
-| P1-02 | Seed roles: `super_admin, admin, agent, customer` + permissions | P0-05 | `[ ]` |
-| P1-03 | Migration `agents` (user_id, sponsor_id, agent_code, status, kyc_status) | P0-02 | `[ ]` |
-| P1-04 | Migration `agent_tree` **closure table** (ancestor_id, descendant_id, depth) | P1-03 | `[ ]` |
-| P1-05 | `AgentTreeService::register()` — insert closure rows on new agent | P1-04 | `[ ]` |
-| P1-06 | `AgentTreeService::uplineChain($agentId, $limit)` — depth ASC query | P1-04 | `[ ]` |
-| P1-07 | Referral registration `/a/{agent_code}` → sponsor binding | P1-03 | `[ ]` |
-| P1-08 | Enforce `agent_max_depth` on recruit (block if exceeded) | P1-05, P2-02 | `[ ]` |
-| P1-09 | Route middleware / gates per role | P1-02 | `[ ]` |
+| P1-01 | Hand-rolled auth (AdminLTE login/register, no Tailwind) — `AuthController` | P0-05 | `[✔]` |
+| P1-02 | Seed roles: `super_admin, admin, agent, customer` + 8 permissions + super admin | P0-05 | `[✔]` |
+| P1-03 | Migration `agents` (user_id, sponsor_id, agent_code, status, kyc_status) | P0-02 | `[✔]` |
+| P1-04 | Migration `agent_tree` **closure table** (ancestor_id, descendant_id, depth) | P1-03 | `[✔]` |
+| P1-05 | `AgentTreeService::register()` — insert closure rows on new agent | P1-04 | `[✔]` |
+| P1-06 | `AgentTreeService::uplineChain($agentId, $limit)` + `depth()` — depth ASC query | P1-04 | `[✔]` |
+| P1-07 | Referral registration `/a/{agent_code}` → sponsor binding | P1-03 | `[✔]` |
+| P1-08 | Enforce `agent_max_depth` on recruit (`AgentRegistrationService`, block if exceeded) | P1-05, P2-02 | `[✔]` |
+| P1-09 | spatie `role`/`permission` middleware aliases + admin group guard | P1-02 | `[✔]` |
 
-**Exit:** Agents recruit sub-agents; closure tree fills; depth cap enforced.
+**Exit:** ✔ Verified via `app:check-hierarchy` — closure tree fills (15 rows / 5-node chain), upline order correct (C→B→A), depth cap allows ==max & blocks >max. HTTP: `/login` 200, unauth `/admin` → 302 login, super-admin login → dashboard 200.
+**Seeded super admin:** `admin@travelms.test` / `password`. Settings pulled forward: P2-01/P2-02 (`agent_max_depth=6`, `hold_days=30`, `orphan_commission=hq`, `kyc_required_for=withdrawal`).
 
 ---
 
-## PHASE 2 — Dynamic Layer Settings (DIFFERENTIATOR) `[ ]`
+## PHASE 2 — Dynamic Layer Settings (DIFFERENTIATOR) `[~]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P2-01 | Migration `settings` (key, value) + `SettingService` cache helper | P0-02 | `[ ]` |
-| P2-02 | Seed `agent_max_depth`, `hold_days`, `orphan_commission`(burn/hq) | P2-01 | `[ ]` |
+| P2-01 | Migration `settings` (key, value) + `Setting` model cache helper | P0-02 | `[✔]` (done in P1) |
+| P2-02 | Seed `agent_max_depth`, `hold_days`, `orphan_commission`=hq | P2-01 | `[✔]` (done in P1) |
 | P2-03 | Migration `commission_levels` (level, percent, label) | P0-02 | `[ ]` |
 | P2-04 | Admin CRUD screen **Commission Levels** (add/remove rows = cascade depth) | P2-03, P0-07 | `[ ]` |
 | P2-05 | Admin **Settings → Layers** screen (depth cap, orphan policy, hold days) | P2-02, P0-07 | `[ ]` |
@@ -244,7 +246,7 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 0 / 11
-- **Current:** Phase 0 (not started)
-- **Blocking decisions:** D7 (orphan policy), D9 (KYC trigger)
+- **Phases done:** 2 / 11 (Phase 0 `[✔]`, Phase 1 `[✔]`)
+- **Current:** Phase 2 `[~]` (settings backend done in P1; remaining = admin CRUD screens P2-03…06)
+- **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

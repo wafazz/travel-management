@@ -10,12 +10,17 @@
 
 ## Current State
 - Design done: `FLOW.md` + traceable `Planning.md` (11 phases, task IDs P0-01…P10-04).
-- **Stack LOCKED:** Laravel 12 + full Blade + Bootstrap 5.3 + AdminLTE · MySQL XAMPP :3307 db `travel_mgmt`.
-- No code scaffolded yet.
+- **Stack LOCKED:** Laravel 12 + full Blade · MySQL XAMPP :3307 db `travel_mgmt`.
+- **Phase 0 `[✔]`**: Laravel 12, AdminLTE v3.16 (admin, BS4) + Bootstrap 5.3 (public layout), spatie/permission v8, dompdf v3, queue=database.
+- **Phase 1 `[✔]`**: hand-rolled auth (AdminLTE views, no Tailwind), roles+perms seeded, `agents` + `agent_tree` closure table, `AgentTreeService` (register/uplineChain/depth), `AgentRegistrationService` (depth cap), referral `/a/{code}`, spatie middleware aliases. Verified via `app:check-hierarchy` + HTTP login flow. Super admin: admin@travelms.test / password.
+- **Phase 2 `[~]`**: settings backend done (P2-01/02 in P1); remaining = admin CRUD screens (commission_levels + layer settings).
+- **Decisions:** D7 = orphan → HQ wallet (reserved future). D9 = KYC before first withdrawal.
+- **BS note:** AdminLTE 3 = BS4 (admin only); public pages use BS5.3. Revisit if BS5 needed everywhere (→ AdminLTE 4).
+- **Key files:** app/Services/AgentTreeService.php, AgentRegistrationService.php · app/Models/{Agent,Setting,User} · Console/Commands/CheckHierarchy.php (dev diagnostic).
 
 ## Next Tasks
-- [ ] Phase 0 (P0-01): scaffold Laravel 12 project
-- [ ] Decide D7 orphan_commission (burn vs roll-to-HQ), D9 KYC trigger
+- [ ] Phase 2 UI: commission_levels migration + admin CRUD (add/remove rows = cascade depth), Layer Settings screen
+- [ ] Phase 3: product catalog
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).
