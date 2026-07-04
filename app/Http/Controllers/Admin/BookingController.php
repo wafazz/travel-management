@@ -48,6 +48,14 @@ class BookingController extends Controller
         return back()->with('status', "Attempt #{$attempt->id} rejected.");
     }
 
+    public function receipt(Booking $booking)
+    {
+        $booking->load('package', 'agent.user', 'payments');
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.receipt', compact('booking'))
+            ->download('receipt-'.$booking->booking_ref.'.pdf');
+    }
+
     public function recordPayment(Request $request, Booking $booking, PaymentService $service)
     {
         $data = $request->validate([

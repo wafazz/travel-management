@@ -59,13 +59,30 @@
     </div>
 
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Getting Started</h3>
-        </div>
+        <div class="card-header"><h3 class="card-title">Collected (last 6 months)</h3></div>
         <div class="card-body">
-            <p class="mb-1">Phase 0 foundation is live. Dynamic multi-layer agent system is configured through
-                <strong>Commission Levels</strong> (cascade depth) and <strong>Layer Settings</strong> (recruitment depth cap).</p>
-            <p class="text-muted mb-0">See <code>Planning.md</code> for the full traceable build plan.</p>
+            <canvas id="salesChart" style="height:260px"></canvas>
         </div>
     </div>
 @stop
+
+@section('plugins.Chartjs', true)
+
+@push('js')
+    <script>
+        $(function () {
+            new Chart(document.getElementById('salesChart'), {
+                type: 'bar',
+                data: {
+                    labels: @json($labels),
+                    datasets: [{
+                        label: 'RM collected',
+                        data: @json($values),
+                        backgroundColor: 'rgba(60,141,188,0.7)',
+                    }],
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
+            });
+        });
+    </script>
+@endpush

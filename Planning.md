@@ -173,17 +173,18 @@ DB_PASSWORD=
 
 ---
 
-## PHASE 8 — Reporting & Dashboards `[ ]`
+## PHASE 8 — Reporting & Dashboards `[✔]`
 
 | ID | Task | Dep | Status |
 |---|---|---|---|
-| P8-01 | Admin dashboard: sales, active agents, pending commissions (Chart.js) | P4-01, P5-01 | `[ ]` |
-| P8-02 | **Agent tree viewer** — collapsible, per-node stats, depth badges | P1-04 | `[ ]` |
-| P8-03 | Commission report (per run, drill to splits) DataTables | P5-02 | `[ ]` |
-| P8-04 | Agent dashboard: my sales, downline, wallet, withdrawals | P6-01 | `[ ]` |
-| P8-05 | PDF receipts + wallet statements (dompdf) | P6-01 | `[ ]` |
+| P8-01 | Admin dashboard: real stats (agents/bookings/sales/pending commission) + Chart.js 6-month collected bar | P4-01, P5-01 | `[✔]` |
+| P8-02 | **Agent tree viewer** — recursive collapsible partial, level badges, direct counts; admin=forest, agent=own subtree | P1-04 | `[✔]` |
+| P8-03 | Commission report — runs index + split drill (delivered Phase 5, reused) | P5-02 | `[✔]` |
+| P8-04 | Agent self-dashboard: my sales, downline, wallet available/pending, commission earned | P6-01 | `[✔]` |
+| P8-05 | PDF receipts (`bookings/{b}/receipt`) + wallet statement (`wallet/statement`) via dompdf | P6-01 | `[✔]` |
+| P8-06 | Agents list + KYC approval (agents.manage gated) | P1-03 | `[✔]` |
 
-**Exit:** HQ and agents see live numbers; tree visualised; PDFs export.
+**Exit:** ✔ Verified HTTP — admin dashboard chart+stats 200, agents list 200, tree renders, receipt+statement return real `application/pdf`. Agent login → agent dashboard, own-subtree tree, statement PDF; agent gets **403** on agents list (authz). DashboardController branches by role.
 
 ---
 
@@ -251,8 +252,8 @@ DB_PASSWORD=
 
 ## Progress Summary
 
-- **Phases done:** 8 / 11 (Phase 0-7 `[✔]`)
-- **Current:** Phase 8 (Reporting & Dashboards) — next up
+- **Phases done:** 9 / 11 (Phase 0-8 `[✔]`)
+- **Current:** Phase 9 (Notifications & Marketing) — next up
 - **Tests:** 23 pass (9 commission + 7 wallet + 5 payment + 2 example) + hierarchy diagnostic
 - **Blocking decisions:** all resolved (D7 = HQ wallet, D9 = KYC before withdrawal)
 - **Legal blocker:** R1 (KPDN) — blocks first real payout only, not build

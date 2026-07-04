@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\CommissionLevelController;
@@ -45,6 +46,13 @@ Route::match(['get', 'post'], 'pay/callback/{attempt}', [PaymentController::clas
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|admin|agent'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Agents — tree is viewable by any agent (own subtree); list/KYC gated by agents.manage.
+    Route::get('agents/tree', [AgentController::class, 'tree'])->name('agents.tree');
+    Route::middleware('permission:agents.manage')->group(function () {
+        Route::get('agents', [AgentController::class, 'index'])->name('agents.index');
+        Route::post('agents/{agent}/kyc', [AgentController::class, 'approveKyc'])->name('agents.kyc');
+    });
+
     // Package catalog (packages.manage gated).
     Route::middleware('permission:packages.manage')->group(function () {
         Route::resource('packages', PackageController::class)->except(['show']);
@@ -58,6 +66,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
         Route::post('bookings/{booking}/payments', [BookingController::class, 'recordPayment'])->name('bookings.payments');
         Route::post('attempts/{attempt}/verify', [BookingController::class, 'verifyAttempt'])->name('attempts.verify');
         Route::post('attempts/{attempt}/reject', [BookingController::class, 'rejectAttempt'])->name('attempts.reject');
+        Route::get('bookings/{booking}/receipt', [BookingController::class, 'receipt'])->name('bookings.receipt');
     });
 
     // Commission runs — view gated by commission.view, promote by commission.adjust (KPDN gate).
@@ -82,6 +91,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin|ad
     // Agent's own wallet + withdrawal request.
     Route::get('wallet', [WalletController::class, 'index'])->name('wallet.index');
     Route::post('wallet/withdraw', [WalletController::class, 'requestWithdrawal'])->name('wallet.withdraw');
+    Route::get('wallet/statement', [WalletController::class, 'statement'])->name('wallet.statement');
 
     // Withdrawal approval queue (withdrawals.manage gated).
     Route::middleware('permission:withdrawals.manage')->group(function () {

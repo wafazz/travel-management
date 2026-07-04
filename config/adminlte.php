@@ -323,13 +323,14 @@ return [
         ['header' => 'AGENTS'],
         [
             'text' => 'Agent Tree',
-            'url' => 'admin/agents/tree',
+            'route' => 'admin.agents.tree',
             'icon' => 'fas fa-fw fa-sitemap',
         ],
         [
             'text' => 'Agents',
-            'url' => 'admin/agents',
+            'route' => 'admin.agents.index',
             'icon' => 'fas fa-fw fa-user-tie',
+            'can' => 'agents.manage',
         ],
         ['header' => 'CATALOG & SALES'],
         [

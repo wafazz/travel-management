@@ -3,7 +3,10 @@
 @section('title', 'My Wallet')
 
 @section('content_header')
-    <h1 class="m-0">My Wallet</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="m-0">My Wallet</h1>
+        <a href="{{ route('admin.wallet.statement') }}" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i> Statement PDF</a>
+    </div>
 @stop
 
 @section('content')

@@ -51,4 +51,16 @@ class WalletController extends Controller
 
         return back()->with('status', 'Withdrawal requested.');
     }
+
+    public function statement(Request $request, WalletService $wallet)
+    {
+        $agent = $request->user()->agent;
+        abort_unless($agent, 404);
+
+        [$pending, $available] = $wallet->balances($agent->id);
+        $ledger = WalletTransaction::where('agent_id', $agent->id)->latest()->get();
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.statement', compact('agent', 'ledger', 'pending', 'available'))
+            ->download('statement-'.$agent->agent_code.'.pdf');
+    }
 }

@@ -30,8 +30,11 @@
 
 - **Phase 7 `[✔]`**: `payment_attempts` table (pending bank uploads / gateway sessions) → `PaymentAttemptService::confirm()` converts to real `payments` row via PaymentService (keeps confirmed-money invariant). Manual bank upload (proof) → admin verify/reject on booking show. Gateway stub (ToyyibPay/Bayarcash) → sandbox page → callback. **IDEMPOTENT callback** (no-op if non-pending). Callback CSRF-exempt `pay/callback/*`. Public: /pay/{ref}, /pay/stub, /pay/callback. **5/5 payment tests, 23 total.** HTTP verified full flow + dup-callback=1 payment. Demo booking BK-MVCUE5ML paid via gateway.
 
+- **Phase 8 `[✔]`**: DashboardController branches by role (admin stats+Chart.js 6mo bar / agent self-dashboard). Agent tree viewer (recursive `_node` partial, collapsible, level badges; admin=forest, agent=own subtree). Agents list + KYC approve (agents.manage). PDF receipts (bookings/{b}/receipt) + wallet statement (wallet/statement) via dompdf. Commission report = Phase 5 index/show reused. VERIFIED HTTP incl. agent 403 on agents list. 23 tests still pass.
+
 ## Next Tasks
-- [ ] Phase 8: Reporting & Dashboards — dashboard stats (Chart.js), agent tree viewer (collapsible), commission report drill, agent dashboard (my sales/downline/wallet), PDF receipts + statements (dompdf).
+- [ ] Phase 9: Notifications & Marketing — email/DB notifications (new booking, commission promoted, withdrawal status), referral link + QR generator, KYC upload + admin review.
+- [ ] Phase 10: Hardening & deploy (security pass, seed demo, 2FA super_admin, deploy recipe).
 
 ## Key Decisions
 - Two independent knobs: `agent_max_depth` (recruitment cap) vs `commission_levels[]` (payout depth = row count).

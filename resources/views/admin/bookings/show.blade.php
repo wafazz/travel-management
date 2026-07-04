@@ -3,7 +3,10 @@
 @section('title', 'Booking '.$booking->booking_ref)
 
 @section('content_header')
-    <h1 class="m-0">Booking {{ $booking->booking_ref }}</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="m-0">Booking {{ $booking->booking_ref }}</h1>
+        <a href="{{ route('admin.bookings.receipt', $booking) }}" class="btn btn-outline-secondary"><i class="fas fa-file-pdf"></i> Receipt PDF</a>
+    </div>
 @stop
 
 @section('content')
