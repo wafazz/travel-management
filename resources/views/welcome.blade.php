@@ -55,6 +55,18 @@
         .type-card:hover{ transform:translateY(-8px); box-shadow:0 18px 40px rgba(11,61,145,.15); border-color:transparent; }
         .type-ic{ width:58px; height:58px; border-radius:14px; display:grid; place-items:center; font-size:1.6rem; color:#fff; margin-bottom:1rem; }
 
+        /* Destinations carousel */
+        .dest-slide{ min-height:440px; position:relative; display:flex; align-items:center; background:var(--g); overflow:hidden; }
+        .dest-slide::before{ content:""; position:absolute; inset:0;
+            background:radial-gradient(circle at 78% 25%,rgba(255,255,255,.16),transparent 42%); }
+        .dest-slide::after{ content:""; position:absolute; right:-40px; bottom:-40px; font-size:16rem; opacity:.10;
+            content:var(--emoji); }
+        .dest-emoji{ position:absolute; right:4%; bottom:-10px; font-size:13rem; opacity:.18; line-height:1; user-select:none; }
+        .dest-content{ position:relative; z-index:2; color:#fff; }
+        .dest-content h3{ font-weight:800; font-size:clamp(1.8rem,4vw,3rem); }
+        #destCarousel .carousel-indicators{ margin-bottom:.6rem; }
+        #destCarousel .carousel-control-prev,#destCarousel .carousel-control-next{ width:6%; }
+
         /* Package cards */
         .pk-card{ border-radius:16px; overflow:hidden; background:#fff; border:1px solid #eef1f5; transition:.3s; height:100%; }
         .pk-card:hover{ transform:translateY(-6px); box-shadow:0 16px 36px rgba(0,0,0,.12); }
@@ -170,8 +182,62 @@
     </div>
 </section>
 
+{{-- Featured destinations carousel --}}
+@php
+    $destinations = [
+        ['name' => 'Makkah & Madinah', 'country' => 'Saudi Arabia', 'blurb' => 'Perform your Umrah with premium, fully-guided packages.', 'type' => 'umrah', 'emoji' => '🕋', 'g' => 'linear-gradient(120deg,#0b3d91,#1c6fb8)'],
+        ['name' => 'Istanbul', 'country' => 'Türkiye', 'blurb' => 'Where two continents meet — history, bazaars and the Bosphorus.', 'type' => 'tour', 'emoji' => '🕌', 'g' => 'linear-gradient(120deg,#8a2b06,#eb6834)'],
+        ['name' => 'Bali', 'country' => 'Indonesia', 'blurb' => 'Island of the gods — beaches, rice terraces and temples.', 'type' => 'tour', 'emoji' => '🌴', 'g' => 'linear-gradient(120deg,#0a6b4d,#1baf7a)'],
+        ['name' => 'Dubai', 'country' => 'United Arab Emirates', 'blurb' => 'Luxury in the desert — skyline stays and world-class shopping.', 'type' => 'hotel', 'emoji' => '🏙️', 'g' => 'linear-gradient(120deg,#7a5a00,#eda100)'],
+        ['name' => 'Bangkok', 'country' => 'Thailand', 'blurb' => 'Street food, grand palaces and vibrant night markets.', 'type' => 'flight', 'emoji' => '✈️', 'g' => 'linear-gradient(120deg,#3a2a7a,#4a3aa7)'],
+    ];
+@endphp
+<section class="py-5 bg-white">
+    <div class="container mb-4">
+        <div class="text-center reveal">
+            <h2 class="fw-bold">Popular destinations</h2>
+            <p class="text-muted mb-0">Trending journeys our travelers love right now.</p>
+        </div>
+    </div>
+    <div id="destCarousel" class="carousel slide dest-carousel" data-bs-ride="carousel" data-bs-interval="4500">
+        <div class="carousel-indicators">
+            @foreach ($destinations as $i => $d)
+                <button type="button" data-bs-target="#destCarousel" data-bs-slide-to="{{ $i }}" @class(['active' => $i === 0]) aria-label="Slide {{ $i + 1 }}"></button>
+            @endforeach
+        </div>
+        <div class="carousel-inner">
+            @foreach ($destinations as $i => $d)
+                <div class="carousel-item @if($i === 0) active @endif">
+                    <div class="dest-slide" style="--g: {{ $d['g'] }}">
+                        <span class="dest-emoji">{{ $d['emoji'] }}</span>
+                        <div class="container">
+                            <div class="dest-content col-lg-7">
+                                <span class="badge rounded-pill bg-white text-dark mb-2 px-3 py-2">
+                                    <i class="bi {{ $typeMeta[$d['type']]['icon'] ?? 'bi-geo-alt' }} me-1"></i>{{ $typeMeta[$d['type']]['label'] ?? ucfirst($d['type']) }}
+                                </span>
+                                <div class="small text-uppercase opacity-75" style="letter-spacing:.1em">{{ $d['country'] }}</div>
+                                <h3>{{ $d['name'] }}</h3>
+                                <p class="lead opacity-90">{{ $d['blurb'] }}</p>
+                                <a href="{{ route('packages.index', ['type' => $d['type']]) }}" class="btn btn-gold px-4 mt-2">
+                                    Explore {{ $typeMeta[$d['type']]['label'] ?? $d['type'] }} <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#destCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#destCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</section>
+
 {{-- Featured packages with filter --}}
-<section id="packages" class="py-5 bg-white">
+<section id="packages" class="py-5" style="background:#f6f8fb">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 reveal">
             <div><h2 class="fw-bold mb-0">Featured packages</h2><p class="text-muted mb-0">Hand-picked journeys ready to book.</p></div>
@@ -213,7 +279,7 @@
 </section>
 
 {{-- How it works --}}
-<section class="py-5" style="background:#f6f8fb">
+<section class="py-5 bg-white">
     <div class="container">
         <div class="text-center mb-5 reveal"><h2 class="fw-bold">How it works</h2></div>
         <div class="row g-4">
