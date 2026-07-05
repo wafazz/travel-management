@@ -10,6 +10,10 @@
 @stop
 
 @section('content')
+    @if (session('error'))
+        <div class="alert alert-warning"><i class="fas fa-lock mr-1"></i> {{ session('error') }}</div>
+    @endif
+
     {{-- KPI tiles --}}
     <div class="bi-kpis">
         @php

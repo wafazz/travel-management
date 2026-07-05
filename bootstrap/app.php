@@ -22,5 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['pay/callback/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Turn "you lack permission" into a gentle redirect instead of a raw 403 page.
+        $exceptions->render(function (\Spatie\Permission\Exceptions\UnauthorizedException $e, $request) {
+            if (! $request->expectsJson()) {
+                return $request->user()
+                    ? redirect()->route('admin.dashboard')->with('error', 'That page is not available for your account.')
+                    : redirect()->route('login');
+            }
+        });
     })->create();

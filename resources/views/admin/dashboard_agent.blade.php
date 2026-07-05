@@ -12,6 +12,9 @@
 @stop
 
 @section('content')
+    @if (session('error'))
+        <div class="alert alert-warning"><i class="fas fa-lock mr-1"></i> {{ session('error') }}</div>
+    @endif
     @if (! $agent)
         <div class="callout callout-warning">Your account is not an agent, so there's no personal analytics.</div>
     @else

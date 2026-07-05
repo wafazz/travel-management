@@ -337,27 +337,31 @@ return [
             'icon' => 'fas fa-fw fa-user-tie',
             'can' => 'agents.manage',
         ],
-        ['header' => 'CATALOG & SALES'],
+        ['header' => 'CATALOG & SALES', 'can' => 'bookings.manage'],
         [
             'text' => 'Packages',
             'route' => 'admin.packages.index',
             'icon' => 'fas fa-fw fa-suitcase-rolling',
+            'can' => 'packages.manage',
         ],
         [
             'text' => 'Bookings',
             'route' => 'admin.bookings.index',
             'icon' => 'fas fa-fw fa-receipt',
+            'can' => 'bookings.manage',
         ],
         ['header' => 'COMMISSION & WALLET'],
         [
             'text' => 'Commission Levels',
             'route' => 'admin.commission-levels.index',
             'icon' => 'fas fa-fw fa-layer-group',
+            'can' => 'settings.manage',
         ],
         [
             'text' => 'Commission Runs',
             'route' => 'admin.commissions.index',
             'icon' => 'fas fa-fw fa-coins',
+            'can' => 'commission.view',
         ],
         [
             'text' => 'My Wallet',
@@ -394,6 +398,7 @@ return [
             'text' => 'Layer Settings',
             'route' => 'admin.settings.layers',
             'icon' => 'fas fa-fw fa-cogs',
+            'can' => 'settings.manage',
         ],
         [
             'text' => 'Security (2FA)',
